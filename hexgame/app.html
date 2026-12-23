@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<title>Hex Game Companion</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1d1b17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HexGame">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e9e3d3;color:#1d1b17;font-family:'Barlow',system-ui,sans-serif;font-size:14px;line-height:1.25}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{position:sticky;top:0;z-index:5;background:#1d1b17;display:flex;gap:6px;padding:6px;align-items:center}
+#tabs{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:2px solid var(--c);background:transparent;color:#fff;border-radius:3px;padding:5px 10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.4px}
+.tab.on{background:var(--c)}
+.ib{flex:0 0 auto;width:38px;height:36px;border:2px solid #f7f3ea;background:transparent;color:#f7f3ea;border-radius:3px;font-size:18px;line-height:1;padding:0}
+.ib.lk{background:#f7f3ea;color:#1d1b17}
+#main{max-width:560px;margin:0 auto;padding:8px 8px 40px}
+.sheet{background:#f7f3ea;padding:10px;display:flex;flex-direction:column;gap:7px;box-shadow:0 1px 4px #0003}
+.sh{color:#fff;padding:4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1.1;text-transform:uppercase}
+.del{width:26px;height:26px;border:1.5px solid #fff9;background:transparent;color:#fff;border-radius:3px;font-size:13px;line-height:1;padding:0;opacity:.8}
+.ln{display:flex;gap:6px;align-items:flex-end;font-size:13px;font-weight:600;color:#5c564b}
+.ln input{flex:1;min-width:0;border:0;border-bottom:1.5px solid #1d1b17;background:transparent;height:24px;padding:0 2px;border-radius:0;outline:0;font-size:16px;color:#1d1b17}
+.sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sb{border:2px solid var(--c);padding:3px 8px;height:62px;display:flex;flex-direction:column}
+.sb small{font-size:12px;font-weight:600;color:#5c564b}
+.sb input{width:100%;min-width:0;border:0;border-bottom:1.5px solid #8a8272;background:transparent;font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1;color:var(--c);padding:0;outline:0;border-radius:0;margin-top:auto;height:34px}
+input[readonly]{pointer-events:none;border-bottom-color:transparent!important}
+.hp{border:2px solid var(--c);padding:4px 8px 6px}
+.hpt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.hpt small{font-size:12px;font-weight:600;color:#5c564b}
+.mx{display:flex;align-items:baseline;gap:4px;font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--c)}
+.mx input{width:44px;border:0;border-bottom:1.5px solid #8a8272;background:transparent;font:inherit;color:inherit;padding:0;text-align:center;outline:0;border-radius:0}
+.hpb{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.hpv{flex:0 0 auto;min-width:96px;border:2px solid var(--c);background:#fff;border-radius:3px;font-family:'Barlow Condensed',sans-serif;font-size:46px;line-height:1;font-weight:700;color:var(--c);padding:2px 8px;text-align:center}
+.hpv.sm{font-size:30px}
+.hpbtn{flex:1;text-align:left;font-size:12px;color:#5c564b;border:0;background:transparent;padding:0}
+.ru{background:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,#b9b19f 21px,#b9b19f 22px);min-height:44px;padding-top:0;font-size:14px;line-height:22px;font-weight:600}
+.ru div{height:22px;white-space:nowrap;overflow:hidden}
+.tr{border:2px solid var(--c);padding:5px 8px;display:flex;flex-direction:column;gap:5px}
+.tr .r{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;flex-wrap:wrap;row-gap:4px;min-height:28px}
+.tr .r span.l{white-space:nowrap}
+.tr .r input{flex:1;min-width:40px;border:0;border-bottom:1.5px solid #1d1b17;background:transparent;height:22px;padding:0 2px;outline:0;border-radius:0;font-size:15px}
+.mk{width:26px;height:26px;border:2px solid #1d1b17;background:transparent;padding:0;border-radius:0;font-size:16px;line-height:1;color:var(--c);font-weight:700}
+.sym{width:28px;height:28px;border:0;background:transparent;padding:0;font-size:20px;line-height:1}
+.mk.dot{border-radius:50%}
+.mk.on{background:var(--c);color:#fff}
+.mk.on::after{content:"✕";font-size:13px}
+.slot{width:100%;min-height:96px;border:1.5px dashed #8a8272;background:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,#e3dccb 21px,#e3dccb 22px);display:flex;align-items:center;justify-content:center;color:#8a8272;font-weight:600;padding:0;border-radius:0}
+.slot.lockd{pointer-events:none}
+.slotw{position:relative}
+.slotw .clr{position:absolute;top:2px;right:4px;width:24px;height:20px;background:#0000;border:0;color:#fff;font-size:12px;padding:0;z-index:2}
+.card{width:100%;border:1.5px solid #1d1b17;background:#fff;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:0;overflow:hidden;cursor:pointer}
+.card .qh{color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;text-transform:uppercase;padding:0 28px 0 8px;height:22px;line-height:22px;letter-spacing:.4px}
+.card.lockd{pointer-events:none}
+.rw{display:flex;border-top:1px solid #b9b19f;width:100%}
+.rw:first-of-type{border-top:0}
+.cl{display:flex;gap:4px;padding:3px 6px;border-left:1px solid #b9b19f;font-size:13px;line-height:1.2;min-width:0;align-items:flex-start;overflow-wrap:anywhere}
+.cl:first-child{border-left:0}
+.cl .ic{flex:0 0 17px;font-size:16px;line-height:1.1}
+.cl .tx{flex:1;min-width:0}
+#ov{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:flex-end;justify-content:center}
+#ov.on{display:flex}
+#dlg{background:#f7f3ea;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:10px 10px 0 0;padding:12px}
+#dlg h2{margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:22px}
+.btn{border:2px solid #1d1b17;background:#fff;border-radius:3px;padding:8px 12px;font-weight:700}
+.btn.p{background:#1d1b17;color:#fff}
+.btn.d{background:#8c2f1f;border-color:#8c2f1f;color:#fff}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1}
+.cls{display:flex;flex-direction:column;gap:8px}
+.cls button{border:0;color:#fff;border-radius:3px;padding:12px;text-align:left;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;text-transform:uppercase}
+.cls small{display:block;font-family:'Barlow',sans-serif;font-size:12px;font-weight:400;text-transform:none;opacity:.9}
+.pk{margin:10px 0 4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.5px}
+.pk .card{margin:0 0 6px}
+.calc input{width:100%;font-family:'Barlow Condensed',sans-serif;font-size:44px;text-align:right;border:2px solid #1d1b17;background:#fff;padding:2px 10px;border-radius:3px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.keys button{padding:12px 0;font-size:22px;font-weight:700;border:2px solid #1d1b17;background:#fff;border-radius:3px}
+.keys .op{color:#fff;border-color:#1d1b17;background:#1d1b17;font-size:18px}
+.cur{font-size:13px;color:#5c564b;margin-bottom:6px}
+textarea{width:100%;height:150px;font:12px monospace;border:2px solid #1d1b17}
+.empty{text-align:center;padding:60px 20px;color:#5c564b}
+#sy{font-size:11px;color:#5c564b;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="bar"><div id="tabs"></div><button class="ib" id="add" aria-label="Engadir personaxe">+</button><button class="ib" id="lock" aria-label="Bloquear edicións">🔓</button><button class="ib" id="bk" aria-label="Copia de seguridade">⋯</button></div>
+<div id="main"></div>
+<div id="ov"><div id="dlg"></div></div>
+<script type="application/json" id="cards">{"H": [{"w": "Escudo", "t": "I", "v": ["0", "", "", "", "apuntando ×3: 6→18 (Lixeiro ×2: 12)", "", "apuntar ao terminar o turno · Machada, Balista II+ rómpeno"]}, {"w": "Machada", "t": "I", "v": ["2", "", "1⏣", "ATK+5 = 21", "", "", "rompe Escudo I"]}, {"w": "Machada", "t": "II", "v": ["1 empezar · 1/giro · 1 parar", "", "adyacente", "21 por giro a todos", "", "−1➣ mentras gira · non aplica inercia", "mantense entre turnos · rompe Escudo II"]}, {"w": "Machada", "t": "III", "v": ["3", "", "trayectoria 6⏣", "21 cada un, unha vez", "", "unha tirada por trayectoria", "fallo: daño 0 · termina en ti: volve · rompe Escudo III"]}, {"w": "Garrote", "t": "I", "v": ["2", "", "1⏣", "2×ATK = 32", "", "hit: objetivo −1➣, ti +1➣", ""]}, {"w": "Garrote", "t": "II", "v": ["2 (si fora de turno: do siguiente turno)", "1", "3⏣ en línea", "10", "", "sin tirada · empuxe 2⏣", "pódese usar en calquer momento · evasión/dbl-def aplican"]}, {"w": "Garrote", "t": "III", "v": ["0", "1", "⏣adyacentes", "", "", "aturdir 1 · cancela cargas", "pódese usar en calquer momento"]}, {"w": "Rede", "t": "I", "v": ["0", "1", "2⏣", "", "", "tirar para acertar · bloquea movimiento durante 2 turnos", "⚅ libérase con cortante · pódese usar en calquer momento"]}, {"w": "Rede", "t": "II", "v": ["1", "", "1⏣", "", "", "trampa · funciona sempre", "GM manda"]}, {"w": "Balista", "t": "I", "v": ["montar/desmontar 1 · disparar 2", "", "6⏣ en línea", "ATK × ½⏣ (8–48)", "", "perforar +2🩸 · a balista non se pode desplazar", ""]}, {"w": "Balista", "t": "II", "v": ["igual que I", "", "6⏣ en línea", "igual que I", "", "empuxa 1⏣ · rompe Escudo I, II", ""]}, {"w": "Balista", "t": "III", "v": ["igual que I", "1", "6⏣ · 3 ancho", "igual que I", "", "empuxa 3⏣", ""]}], "M": [{"w": "Lanza", "t": "I", "v": ["melee 3 · lanzar 2", "", "melee 2⏣ · lanzar 4⏣", "melee 13 · lanzar 15", "", "lanzar: fallo ⚀ · mayor distancia 6⏣ con ⚄⚅", "clavada: 2🩸 fijos, −2➣"]}, {"w": "Lanza", "t": "II", "v": ["lanzar 3", "", "4⏣ (mayor distancia 6⏣)", "15 cada unha, perforar", "", "+2🩸 a todos", "queda clavada solamente no último"]}, {"w": "Lanza", "t": "III", "v": ["lanzar 3 · ambas 4", "", "4⏣ · ambas 3⏣ (+2 mayor distancia)", "15 por lanza (disparadas)", "", "ambas a 1 objetivo: 2d6, si calquera ⚄⚅ = +2⏣, daño por dado", "leva dúas lanzas, melee sólo con unha"]}, {"w": "Escudo", "t": "I", "v": ["0", "", "", "", "apuntando ×3: 3→9 (Lixeiro ×2: 6)", "", ""]}, {"w": "Escudo", "t": "II", "v": ["2", "1", "tocando aliados", "", "9 en 3 direccións · ti + aliados", "pasiva: dbl-def ⚄⚅ en todas direccións", "alzado hasta o siguiente turno · pódese usar en calquer momento"]}, {"w": "Escudo", "t": "III", "v": ["3", "", "5⏣ en línea", "18 por pasada", "I: 3 direccións · II: 6", "empuxa 1⏣ · volve no siguiente turno", "lexos: DEF 3 · A balista non pode rompelo"]}, {"w": "Machada", "t": "I", "v": ["2", "", "1⏣", "ATK+5 = 18", "", "", "rompe Escudo I"]}, {"w": "Machada", "t": "II", "v": ["1 empezar · 1/giro · 1 parar", "", "adyacentes", "18 por giro a todos", "", "−1➣ mentras gira · non aplica inercia", "mantense entre turnos · rompe Escudo II"]}, {"w": "Machada", "t": "III", "v": ["3", "", "trayectoria 6⏣", "18 cada un, unha vez", "", "unha tirada por trayectoria", "fallo: daño 0 · termina en ti: volve · rompe Escudo III"]}, {"w": "Arco", "t": "I", "v": ["3 + ➣/carga", "", "=➣ (≤8)", "3×➣ (≤30)", "", "hit: d6 > ⌈5 − ➣/2⌉ · ➣ ≤10 · −1➣ mentras carga", "aturdir cancela a carga"]}, {"w": "Arco", "t": "II", "v": ["igual que I", "", "=2×➣ (≤10)", "4×➣ (≤40)", "", "hit: d6 > ⌈4 − ➣/2⌉", ""]}, {"w": "Arco", "t": "III", "v": ["igual que I", "", "=2×➣ (≤10) · area 7⏣", "4×➣ cada unha", "", "hit: d6 > ⌈4 − ➣/2⌉ · one roll", "debe avisarse cando se carga Arco III, a área defínese cando se dispara"]}, {"w": "Sangrado", "t": "I", "v": ["3 por carga", "", "", "siguiente hit +4🩸", "", "as cargas acumúlanse · ao fallar pérdense", "o mayor 🩸 gana"]}, {"w": "Restauración", "t": "I", "v": ["limpiar 3 · revivir ⌈HP/10⌉", "", "1⏣", "", "", "limpia 🩸 ☣ · revive a ½HP (H7 M5 L4)", "non cura"]}], "L": [{"w": "Lanza", "t": "I", "v": ["melee 3 · lanzar 2", "", "melee 2⏣ · lanzar 4⏣", "melee 8 · lanzar 10 (ignora DEF)", "", "lanzar: fallo ⚀ · mayor distancia 6⏣ on ⚄⚅", "clavada: 2🩸 fijo, −2➣"]}, {"w": "Pedras", "t": "I", "v": ["2/pedra", "", "6⏣", "4", "", "non perde o turno ao fallar · crit ⚄ 8, ⚅ 12", ""]}, {"w": "Pedras", "t": "II", "v": ["2/pedra", "", "6+2⏣/rebote", "4", "", "rebota (GM)", ""]}, {"w": "Pedras", "t": "III", "v": ["2/pedra", "", "6+2⏣/rebote", "4", "", "falla sólo con ⚀ · curva o tiro (GM)", ""]}, {"w": "Cerbatana", "t": "I", "v": ["2", "", "4⏣", "4 + ☣4/2", "", "☣ 4/turno durante 2 turnos · máis hits añade turnos", "ignora DEF · Restauración cura"]}, {"w": "Honda", "t": "I", "v": ["cargar 1 + 2/pedra · lanzar 1", "", "7 − n ⏣", "4 + n·d6", "", "n ≤3 · sin tirada · −3➣ mentras carga", "aturdir cancela a carga"]}, {"w": "Honda", "t": "II.I", "v": ["igual que I", "", "7 − n ⏣", "4 + n·d6", "", "n ≤6", "escolle II.I ou II.II"]}, {"w": "Honda", "t": "II.II", "v": ["carga 1 + 6 (3 pedras) · lanzar 1", "1", "6⏣", "4 + 3d6", "", "aturdir 1 · −3➣ mentras carga", "escolle II.I ou II.II"]}, {"w": "Honda", "t": "III", "v": ["igual que II", "", "igual que II", "igual que II", "", "todos os tiros fan: ½ dmg a ≤3 adyacentes", "necesita I + un dos II"]}, {"w": "Sangrado", "t": "I", "v": ["3 por carga", "", "", "siguiente hit +4🩸", "", "as cargas acumúlanse · ao fallar pérdense", "o mayor 🩸 gana"]}, {"w": "Dagas", "t": "I", "v": ["2/ataque", "", "1⏣", "ATK 8", "", "combo 3: cada 3º hit = ataque gratis", "fallar perde o turno"]}, {"w": "Dagas", "t": "II", "v": ["2/ataque", "", "1⏣", "ATK 8", "", "+1➣ max (3 ataques)", ""]}, {"w": "Dagas", "t": "III", "v": ["5", "2", "1⏣", "8 × 4 ataques", "", "+1🩸 por hit (≤5), aplicado ao final", "non perde o turno ao fallar · con Sangrado I: ≥4🩸"]}]}</script>
+<script>
+const CARDS=JSON.parse(document.getElementById('cards').textContent);
+const CL={H:{n:'Pesado',c:'#8c2f1f',t:'#f3dcd6',s:{mp:2,store:1,atk:16,def:6,hp:70}},M:{n:'Medio',c:'#1d5c70',t:'#d6e7ec',s:{mp:3,store:1,atk:13,def:3,hp:50}},L:{n:'Lixeiro',c:'#3f6e2b',t:'#dfeadb',s:{mp:5,store:1,atk:8,def:0,hp:35}}};
+const IC=['➣','⌛︎','⌖','⚔︎','⛉','⚙︎','✎'];
+const TR={
+H:[{k:'cd',l:'Cooldown (Escudo II/Garrote/Rede)',n:3},{k:'mach',l:'Machada giratoria',n:1},{k:'bal',l:'Balista montada',n:1},{k:'stun',l:'Aturdido / Atrapado',n:1}],
+M:[{k:'bow',l:'Carga arco (MP)',n:10},{k:'cd',l:'Cooldown (Escudo II)',n:1},{k:'mach',l:'Machada giratoria',n:1},{k:'stun',l:'Aturdido / Atrapado',n:1},{k:'bc',l:'Cargas de Sangrado',n:5}],
+L:[{k:'st',l:'Pedras cargadas (Honda)',n:6,dot:1},{k:'combo',l:'Combo',n:4},{k:'sp',l:'Lanza clavada / cargas sangrado',n:5},{k:'stun',l:'Aturdido / Atrapado',n:1}]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={v:1,t:0,chars:[],cur:null,locked:false};
+const KEY='hexgame-companion-v1';
+let remote=null,syncState='local',saveT=null;
+function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function load(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.chars)S=o}}catch(e){}}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,1500)}
+async function push(){if(!remote)return;try{await remote.set({json:JSON.stringify(S),t:S.t});syncState='cloud'}catch(e){syncState='local'}note()}
+function note(){const e=$('#sy');if(e)e.textContent=syncState==='cloud'?'☁ gardado na conta':'gardado só neste navegador'}
+async function initRemote(){
+  try{
+    const u=await claude.use('user');const db=await claude.use('db');if(!u||!db)return;
+    const id=await u.id();const d=db.doc('data/users/'+id+'/state');
+    const snap=await Promise.race([d.get(),new Promise((_,r)=>setTimeout(r,10000))]);
+    remote=d;
+    if(snap&&snap.exists&&!(snap.metadata&&snap.metadata.fromCache)){const r=snap.data();if(r&&r.json&&r.t>(S.t||0)){try{const o=JSON.parse(r.json);if(o&&o.chars){S=o;try{localStorage.setItem(KEY,r.json)}catch(e){}render()}}catch(e){}}else if(r&&r.t<(S.t||0)){push()}}
+    else if(S.chars.length){push()}
+    syncState='cloud';note();
+  }catch(e){}
+}
+const cur=()=>S.chars.find(c=>c.id===S.cur);
+function mk(cls,name){const b=CL[cls];return{id:uid(),cls,name:name||'',player:'',mp:b.s.mp,store:b.s.store,atk:b.s.atk,def:b.s.def,hpMax:b.s.hp,hp:b.s.hp,log:[],bleed:'',poison:'',tr:{},slots:[null,null,null,null]}}
+function cardHTML(cls,w,t,v,extra){
+  const col=CL[cls].c;const cells=v.map((x,i)=>x?{i,x}:null).filter(Boolean);
+  const wt=[2,1,2,3,2,4,3];
+  const r1=cells.filter(o=>o.i<4),r2=cells.filter(o=>o.i>=4);
+  const row=a=>a.length?'<div class="rw">'+a.map(o=>'<div class="cl" style="flex:'+Math.max(wt[o.i]*3,Math.min(o.x.length,30)+4)+' 1 0"><span class="ic">'+IC[o.i]+'</span><span class="tx">'+esc(o.x)+'</span></div>').join('')+'</div>':'';
+  return '<div class="qh" style="background:'+col+'">'+esc(w)+' '+esc(t)+'</div>'+row(r1)+row(r2);
+}
+function findCard(cls,key){return (CARDS[cls]||[]).find(c=>c.w+'|'+c.t===key)}
+function cnt(c,f,l,sy){const n=Math.max(0,parseInt(c[f])||0);let b='';for(let i=0;i<n;i++)b+='<button class="sym" data-rm="'+f+'" aria-label="Quitar '+l+'">'+sy+'</button>';return '<span class="l">'+l+'</span>'+b+'<button class="mk" data-add="'+f+'" aria-label="Engadir '+l+'"></button>'}
+function render(){
+  const tabs=$('#tabs');
+  tabs.innerHTML=S.chars.map(c=>'<button class="tab'+(c.id===S.cur?' on':'')+'" style="--c:'+CL[c.cls].c+'" data-id="'+c.id+'">'+esc(c.name||CL[c.cls].n)+'</button>').join('');
+  const lk=$('#lock');lk.textContent=S.locked?'🔒':'🔓';lk.classList.toggle('lk',S.locked);
+  const m=$('#main'),c=cur();
+  if(!c){m.innerHTML='<div class="empty">Sen personaxes.<br>Toca <b>+</b> para engadir un.</div>';return}
+  const k=CL[c.cls],ro=S.locked?' readonly':'';
+  const inp=(f,extra)=>'<input data-f="'+f+'" value="'+esc(c[f])+'"'+ro+(extra||'')+'>';
+  const sb=(f,l)=>'<div class="sb"><small>'+l+'</small>'+inp(f,' inputmode="decimal"')+'</div>';
+  const logs=c.log.slice(-4).map(x=>'<div>'+esc(x)+'</div>').join('');
+  const trh=TR[c.cls].map(d=>{const a=c.tr[d.k]||[];let b='';for(let i=0;i<d.n;i++)b+='<button class="mk'+(d.dot?' dot':'')+(a[i]?' on':'')+'" data-t="'+d.k+'" data-i="'+i+'" aria-label="'+esc(d.l)+' '+(i+1)+'"></button>';return '<div class="r"><span class="l">'+d.l+'</span>'+b+'</div>'}).join('');
+  let sl='';
+  for(let i=0;i<4;i++){const key=c.slots[i],cd=key&&findCard(c.cls,key);
+    if(cd)sl+='<div class="slotw"><button class="card'+(S.locked?' lockd':'')+'" data-s="'+i+'">'+cardHTML(c.cls,cd.w,cd.t,cd.v)+'</button>'+(S.locked?'':'<button class="clr" data-x="'+i+'" aria-label="Baleirar rañura">✕</button>')+'</div>';
+    else sl+='<button class="slot'+(S.locked?' lockd':'')+'" data-s="'+i+'">+ Rañura '+(i+1)+'</button>';}
+  m.style.setProperty('--c',k.c);
+  m.innerHTML='<div class="sheet" style="--c:'+k.c+'"><div class="sh" style="background:'+k.c+'"><h1>'+k.n+'</h1><button class="del" id="del" aria-label="Eliminar personaxe">✕</button></div>'
+  +'<div class="ln">Personaje '+inp('name')+'</div><div class="ln">Xogador '+inp('player')+'</div>'
+  +'<div class="sg">'+sb('mp','MP / turno')+sb('store','MP gardado (1)')+sb('atk','Ataque')+sb('def','Defensa')+'</div>'
+  +'<div class="hp"><div class="hpt"><small>Salud · actual + cuentas</small><span class="mx">max <input data-f="hpMax" inputmode="decimal" value="'+esc(c.hpMax)+'"'+ro+'></span></div>'
+  +'<div class="hpb"><button class="hpv'+(String(c.hp).length>4?' sm':'')+'" id="hpv">'+esc(c.hp)+'</button><button class="hpbtn" id="hpb">Toca para editar / sumar / restar</button></div><div class="ru">'+logs+'</div></div>'
+  +'<div class="tr"><div class="r">'+cnt(c,'bleed','Sangrado','🩸')+'</div><div class="r">'+cnt(c,'poison','Veneno','☣️')+'</div>'+trh+'</div>'
+  +sl+'</div><div id="sy"></div>';
+  note();
+}
+function open(h){$('#dlg').innerHTML=h;$('#ov').classList.add('on')}
+function close(){$('#ov').classList.remove('on')}
+function pickClass(){
+  open('<h2>Nova personaxe</h2><div class="cls">'+['H','M','L'].map(x=>'<button data-new="'+x+'" style="background:'+CL[x].c+'">'+CL[x].n+'<small>MP '+CL[x].s.mp+' · ATK '+CL[x].s.atk+' · DEF '+CL[x].s.def+' · HP '+CL[x].s.hp+'</small></button>').join('')+'</div><div class="row"><button class="btn" data-close>Cancelar</button></div>');
+}
+function picker(i){
+  const c=cur(),list=CARDS[c.cls];let h='<h2>Rañura '+(i+1)+' · '+CL[c.cls].n+'</h2>',lastW='';
+  list.forEach(cd=>{if(cd.w!==lastW){h+='<div class="pk">'+esc(cd.w)+'</div>';lastW=cd.w}h+='<button class="card" data-pick="'+esc(cd.w+'|'+cd.t)+'" style="margin-bottom:6px">'+cardHTML(c.cls,cd.w,cd.t,cd.v)+'</button>'});
+  h+='<div class="row"><button class="btn" data-close>Pechar</button></div>';open(h);
+}
+let hv="",pendSlot=0;
+function hpCalc(){
+  const c=cur();hv='';
+  open('<div class="calc"><h2>Salud</h2><div class="cur">Actual: <b>'+esc(c.hp)+'</b> · max '+esc(c.hpMax)+'</div><input id="hin" readonly value="" placeholder="0"><div class="keys">'
+  +[7,8,9,4,5,6,1,2,3].map(n=>'<button data-k="'+n+'">'+n+'</button>').join('')+'<button data-k="b">⌫</button><button data-k="0">0</button><button data-k="c">C</button>'
+  +'<button class="op" data-op="-">− Restar</button><button class="op" data-op="=">= Fixar</button><button class="op" data-op="+">+ Sumar</button></div><div class="row"><button class="btn" data-close>Pechar</button></div></div>');
+}
+function applyHp(op){
+  const c=cur();if(hv==='')return;const n=parseFloat(hv),p=parseFloat(c.hp)||0;let r;
+  if(op==='+'){r=p+n;c.log.push('+'+n+' → '+r)}else if(op==='-'){r=p-n;c.log.push('−'+n+' → '+r)}else{r=n;c.log.push('= '+r)}
+  c.hp=r;if(c.log.length>30)c.log=c.log.slice(-30);save();close();render();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t){if(e.target.id==='ov')close();return}
+  const c=cur();
+  if(t.classList.contains('tab')){S.cur=t.dataset.id;save();render();return}
+  if(t.id==='add'){pickClass();return}
+  if(t.id==='lock'){S.locked=!S.locked;save();render();return}
+  if(t.id==='bk'){open('<h2>Copia de seguridade</h2><textarea id="bt" readonly>'+esc(JSON.stringify(S))+'</textarea><div class="row"><button class="btn" id="cp">Copiar</button><button class="btn" id="im">Importar pegando</button></div><div class="row"><button class="btn" data-close>Pechar</button></div>');return}
+  if(t.id==='cp'){const x=$('#bt');x.select();try{navigator.clipboard.writeText(x.value)}catch(_){}t.textContent='Copiado';return}
+  if(t.id==='im'){open('<h2>Importar</h2><textarea id="bt" placeholder="Pega aquí a copia"></textarea><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn p" id="go">Importar</button></div>');return}
+  if(t.id==='go'){try{const o=JSON.parse($('#bt').value);if(o&&Array.isArray(o.chars)){S=o;save();close();render();return}}catch(_){}t.textContent='Copia non válida';return}
+  if(t.hasAttribute('data-close')){close();return}
+  if(t.dataset.new){const n=mk(t.dataset.new);S.chars.push(n);S.cur=n.id;save();close();render();return}
+  if(!c)return;
+  if(t.id==='del'){open('<h2>Eliminar personaxe?</h2><p>'+esc(c.name||CL[c.cls].n)+' borrarase de forma definitiva.</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn d" id="dok">Eliminar</button></div>');return}
+  if(t.id==='dok'){S.chars=S.chars.filter(x=>x.id!==c.id);S.cur=S.chars[0]?.id||null;save();close();render();return}
+  if(t.id==='hpv'||t.id==='hpb'){hpCalc();return}
+  if(t.dataset.k!==undefined){const k=t.dataset.k;if(k==='b')hv=hv.slice(0,-1);else if(k==='c')hv='';else if(hv.length<5)hv+=k;$('#hin').value=hv;return}
+  if(t.dataset.op){applyHp(t.dataset.op);return}
+  if(t.dataset.add){c[t.dataset.add]=(parseInt(c[t.dataset.add])||0)+1;save();render();return}
+  if(t.dataset.rm){c[t.dataset.rm]=Math.max(0,(parseInt(c[t.dataset.rm])||0)-1);save();render();return}
+  if(t.dataset.t){const a=c.tr[t.dataset.t]||(c.tr[t.dataset.t]=[]),i=+t.dataset.i;a[i]=!a[i];t.classList.toggle('on',a[i]);save();return}
+  if(t.dataset.x!==undefined){c.slots[+t.dataset.x]=null;save();render();return}
+  if(t.dataset.s!==undefined&&!S.locked){pendSlot=+t.dataset.s;picker(pendSlot);return}
+  if(t.dataset.pick){const i=pendSlot;c.slots[i]=t.dataset.pick;save();close();render();return}
+});
+document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f,c=cur();if(!f||!c||S.locked)return;c[f]=e.target.value;save();if(f==='name'){const tb=document.querySelector('.tab.on');if(tb)tb.textContent=c.name||CL[c.cls].n}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+load();if(!S.cur&&S.chars[0])S.cur=S.chars[0].id;render();initRemote();
+</script>
+</body>
+</html>

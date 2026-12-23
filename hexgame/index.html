@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="gl"><head><meta charset="utf-8"><title>Hex Game Companion · Instalar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1d1b17"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#e9e3d3;color:#1d1b17;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
+.c{background:#f7f3ea;max-width:420px;width:100%;padding:22px;box-shadow:0 1px 6px #0003;text-align:center}
+img{width:96px;height:96px;border-radius:20px}h1{margin:10px 0 4px;font-size:26px;text-transform:uppercase;letter-spacing:.5px}p{margin:6px 0;color:#5c564b}
+button,a.b{display:block;width:100%;margin-top:12px;padding:14px;border:2px solid #1d1b17;background:#1d1b17;color:#fff;font:700 17px system-ui;border-radius:4px;text-decoration:none;cursor:pointer}
+a.b{background:#fff;color:#1d1b17}#st{min-height:22px;font-size:14px;margin-top:10px;font-weight:600}#ios{display:none;text-align:left;font-size:14px;background:#fff;border:1.5px solid #8a8272;padding:10px;margin-top:12px}
+</style></head><body><div class="c">
+<img src="icon-192.png" alt=""><h1>Hex Game Companion</h1><p>Folla de personaxe para a noite de xogo. Funciona sen conexión.</p>
+<button id="dl">Descargar e instalar</button>
+<div id="st"></div>
+<div id="ios">Nun iPhone: abre esta páxina en <b>Safari</b>, toca <b>Compartir</b> e despois <b>Engadir á pantalla de inicio</b>.</div>
+<a class="b" href="app.html">Abrir a app</a>
+</div>
+<script>
+var dp=null,st=document.getElementById('st'),V='hexgame-v1';
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(ios)document.getElementById('ios').style.display='block';
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)st.textContent='Xa estás na app instalada.';
+async function fonts(c){
+  var u='https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap';
+  var css=await (await fetch(u,{mode:'cors'})).text();await c.put(u,new Response(css,{headers:{'content-type':'text/css'}}));
+  var urls=(css.match(/https:[^)]+\.woff2/g)||[]);
+  for(var i=0;i<urls.length;i++){try{var r=await fetch(urls[i],{mode:'cors'});await c.put(urls[i],r)}catch(e){}}
+  return urls.length;
+}
+document.getElementById('dl').onclick=async function(){
+  st.textContent='Descargando…';
+  try{
+    if(!('serviceWorker' in navigator))throw new Error('Este navegador non permite o modo sen conexión.');
+    var reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    var c=await caches.open(V);
+    await c.addAll(['./','./index.html','./app.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-512-maskable.png']);
+    var n=0;try{n=await fonts(c)}catch(e){}
+    st.textContent=n?'Todo descargado. Xa funciona sen conexión.':'Descargado (sen tipos de letra extra: volve a probar con conexión).';
+    if(dp){dp.prompt();await dp.userChoice}else if(!ios){st.textContent+=' Usa o menú do navegador → Instalar app.'}
+  }catch(e){st.textContent='Erro: '+e.message}
+};
+</script></body></html>
