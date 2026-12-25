@@ -26,7 +26,7 @@ input{font:inherit;color:inherit}
 .tab.on{background:var(--c)}
 .ib{flex:0 0 auto;width:38px;height:36px;border:2px solid #f7f3ea;background:transparent;color:#f7f3ea;border-radius:3px;font-size:18px;line-height:1;padding:0}
 .ib.lk{background:#f7f3ea;color:#1d1b17}
-#main{max-width:560px;margin:0 auto;padding:8px 8px 40px}
+#main{max-width:560px;margin:0 auto;padding:8px 8px 110px}
 .sheet{background:#f7f3ea;padding:10px;display:flex;flex-direction:column;gap:7px;box-shadow:0 1px 4px #0003}
 .sh{color:#fff;padding:4px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sh h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1.1;text-transform:uppercase}
@@ -93,13 +93,76 @@ input[readonly]{pointer-events:none;border-bottom-color:transparent!important}
 textarea{width:100%;height:150px;font:12px monospace;border:2px solid #1d1b17}
 .empty{text-align:center;padding:60px 20px;color:#5c564b}
 #sy{font-size:11px;color:#5c564b;text-align:center;margin-top:8px}
+/* Dice: bottom-right tray; while rolling, flat dice tumble to the middle and flip through faces */
+.dice-wrap{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.tray,.picker{pointer-events:auto}
+.tray{display:flex;align-items:center;justify-content:center;min-width:64px;min-height:64px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tray[aria-busy="true"]{cursor:progress}
+.slots{display:flex;flex-direction:column;align-items:center;gap:3px}
+.drow{display:flex;justify-content:center;gap:3px}
+.die{display:block;width:var(--s);height:var(--s);flex:none}
+.die svg{display:block;width:100%;height:100%}
+.d-face{fill:var(--die);stroke:var(--die-line);stroke-width:3}
+.d-pip{fill:var(--pip)}
+.sum{padding:4px 10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.hint{max-width:130px;font-size:12px;line-height:1.3;color:var(--muted);text-align:right}
+.dice-wrap.picking .sum,.dice-wrap.picking .hint{display:none}
+.picker{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px var(--shadow);animation:pop .14s ease-out}
+.picker .grid{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+.opt{height:44px;display:grid;place-items:center;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.picker .cap{font-size:12px;color:var(--muted);text-align:center}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1}
+.fly{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.fd{position:absolute;left:0;top:0;width:var(--s);height:var(--s);will-change:transform}
+.fd svg{display:block;width:100%;height:100%;overflow:visible}
+.fd.landed svg{animation:land .42s ease-out}
+@keyframes land{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+.dshadow{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border-radius:20%;background:#000;opacity:0;filter:blur(calc(var(--s) * .06));will-change:transform}
+
+
+
+[hidden]{display:none!important}
+.hint{background:#f7f3ea;padding:3px 8px;border-radius:8px;border:1px solid #b9b19f}
+:root{--panel:#f7f3ea;--ink:#1d1b17;--muted:#5c564b;--line:#b9b19f;--bg:#e9e3d3;--accent:#1d1b17;--on-accent:#fff;--die:#fff;--die-line:#8a8272;--pip:#1d1b17;--scrim:rgba(18,22,30,.52);--shadow:rgba(18,22,30,.25)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rs{flex:0 0 auto;margin-left:auto;width:28px;height:26px;border:1.5px solid #8a8272;background:transparent;color:#5c564b;border-radius:3px;padding:0;font-size:13px;line-height:1}
+.rs:disabled{opacity:.35;cursor:default}
+.dt{border:2px solid var(--c);display:flex}
+.dt>div{flex:1 1 auto;padding:3px 8px 4px;border-left:1px solid #b9b19f}
+.dt>div:first-child{border-left:0}
+.dt .dh{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.3px;font-weight:600;color:#5c564b}
+.dd{display:flex;align-items:center;gap:3px;margin-top:2px;min-height:26px;font-weight:700;font-size:13px}
+.dd svg{width:24px;height:24px;flex:none}.dd span{margin-left:2px}
+.dc{display:flex;flex-direction:column;gap:2px}
+.nt{border-left:4px solid var(--c);padding:3px 8px;font-size:13px;background:#fff}.nt b{font-weight:700}
+@media (prefers-reduced-motion:reduce){.picker{animation:none}}
 </style>
 </head>
 <body>
 <div id="bar"><div id="tabs"></div><button class="ib" id="add" aria-label="Engadir personaxe">+</button><button class="ib" id="lock" aria-label="Bloquear edicións">🔓</button><button class="ib" id="bk" aria-label="Copia de seguridade">⋯</button></div>
 <div id="main"></div>
 <div id="ov"><div id="dlg"></div></div>
-<script type="application/json" id="cards">{"H": [{"w": "Escudo", "t": "I", "v": ["0", "", "", "", "apuntando ×3: 6→18 (Lixeiro ×2: 12)", "", "apuntar ao terminar o turno · Machada, Balista II+ rómpeno"]}, {"w": "Machada", "t": "I", "v": ["2", "", "1⏣", "ATK+5 = 21", "", "", "rompe Escudo I"]}, {"w": "Machada", "t": "II", "v": ["1 empezar · 1/giro · 1 parar", "", "adyacente", "21 por giro a todos", "", "−1➣ mentras gira · non aplica inercia", "mantense entre turnos · rompe Escudo II"]}, {"w": "Machada", "t": "III", "v": ["3", "", "trayectoria 6⏣", "21 cada un, unha vez", "", "unha tirada por trayectoria", "fallo: daño 0 · termina en ti: volve · rompe Escudo III"]}, {"w": "Garrote", "t": "I", "v": ["2", "", "1⏣", "2×ATK = 32", "", "hit: objetivo −1➣, ti +1➣", ""]}, {"w": "Garrote", "t": "II", "v": ["2 (si fora de turno: do siguiente turno)", "1", "3⏣ en línea", "10", "", "sin tirada · empuxe 2⏣", "pódese usar en calquer momento · evasión/dbl-def aplican"]}, {"w": "Garrote", "t": "III", "v": ["0", "1", "⏣adyacentes", "", "", "aturdir 1 · cancela cargas", "pódese usar en calquer momento"]}, {"w": "Rede", "t": "I", "v": ["0", "1", "2⏣", "", "", "tirar para acertar · bloquea movimiento durante 2 turnos", "⚅ libérase con cortante · pódese usar en calquer momento"]}, {"w": "Rede", "t": "II", "v": ["1", "", "1⏣", "", "", "trampa · funciona sempre", "GM manda"]}, {"w": "Balista", "t": "I", "v": ["montar/desmontar 1 · disparar 2", "", "6⏣ en línea", "ATK × ½⏣ (8–48)", "", "perforar +2🩸 · a balista non se pode desplazar", ""]}, {"w": "Balista", "t": "II", "v": ["igual que I", "", "6⏣ en línea", "igual que I", "", "empuxa 1⏣ · rompe Escudo I, II", ""]}, {"w": "Balista", "t": "III", "v": ["igual que I", "1", "6⏣ · 3 ancho", "igual que I", "", "empuxa 3⏣", ""]}], "M": [{"w": "Lanza", "t": "I", "v": ["melee 3 · lanzar 2", "", "melee 2⏣ · lanzar 4⏣", "melee 13 · lanzar 15", "", "lanzar: fallo ⚀ · mayor distancia 6⏣ con ⚄⚅", "clavada: 2🩸 fijos, −2➣"]}, {"w": "Lanza", "t": "II", "v": ["lanzar 3", "", "4⏣ (mayor distancia 6⏣)", "15 cada unha, perforar", "", "+2🩸 a todos", "queda clavada solamente no último"]}, {"w": "Lanza", "t": "III", "v": ["lanzar 3 · ambas 4", "", "4⏣ · ambas 3⏣ (+2 mayor distancia)", "15 por lanza (disparadas)", "", "ambas a 1 objetivo: 2d6, si calquera ⚄⚅ = +2⏣, daño por dado", "leva dúas lanzas, melee sólo con unha"]}, {"w": "Escudo", "t": "I", "v": ["0", "", "", "", "apuntando ×3: 3→9 (Lixeiro ×2: 6)", "", ""]}, {"w": "Escudo", "t": "II", "v": ["2", "1", "tocando aliados", "", "9 en 3 direccións · ti + aliados", "pasiva: dbl-def ⚄⚅ en todas direccións", "alzado hasta o siguiente turno · pódese usar en calquer momento"]}, {"w": "Escudo", "t": "III", "v": ["3", "", "5⏣ en línea", "18 por pasada", "I: 3 direccións · II: 6", "empuxa 1⏣ · volve no siguiente turno", "lexos: DEF 3 · A balista non pode rompelo"]}, {"w": "Machada", "t": "I", "v": ["2", "", "1⏣", "ATK+5 = 18", "", "", "rompe Escudo I"]}, {"w": "Machada", "t": "II", "v": ["1 empezar · 1/giro · 1 parar", "", "adyacentes", "18 por giro a todos", "", "−1➣ mentras gira · non aplica inercia", "mantense entre turnos · rompe Escudo II"]}, {"w": "Machada", "t": "III", "v": ["3", "", "trayectoria 6⏣", "18 cada un, unha vez", "", "unha tirada por trayectoria", "fallo: daño 0 · termina en ti: volve · rompe Escudo III"]}, {"w": "Arco", "t": "I", "v": ["3 + ➣/carga", "", "=➣ (≤8)", "3×➣ (≤30)", "", "hit: d6 > ⌈5 − ➣/2⌉ · ➣ ≤10 · −1➣ mentras carga", "aturdir cancela a carga"]}, {"w": "Arco", "t": "II", "v": ["igual que I", "", "=2×➣ (≤10)", "4×➣ (≤40)", "", "hit: d6 > ⌈4 − ➣/2⌉", ""]}, {"w": "Arco", "t": "III", "v": ["igual que I", "", "=2×➣ (≤10) · area 7⏣", "4×➣ cada unha", "", "hit: d6 > ⌈4 − ➣/2⌉ · one roll", "debe avisarse cando se carga Arco III, a área defínese cando se dispara"]}, {"w": "Sangrado", "t": "I", "v": ["3 por carga", "", "", "siguiente hit +4🩸", "", "as cargas acumúlanse · ao fallar pérdense", "o mayor 🩸 gana"]}, {"w": "Restauración", "t": "I", "v": ["limpiar 3 · revivir ⌈HP/10⌉", "", "1⏣", "", "", "limpia 🩸 ☣ · revive a ½HP (H7 M5 L4)", "non cura"]}], "L": [{"w": "Lanza", "t": "I", "v": ["melee 3 · lanzar 2", "", "melee 2⏣ · lanzar 4⏣", "melee 8 · lanzar 10 (ignora DEF)", "", "lanzar: fallo ⚀ · mayor distancia 6⏣ on ⚄⚅", "clavada: 2🩸 fijo, −2➣"]}, {"w": "Pedras", "t": "I", "v": ["2/pedra", "", "6⏣", "4", "", "non perde o turno ao fallar · crit ⚄ 8, ⚅ 12", ""]}, {"w": "Pedras", "t": "II", "v": ["2/pedra", "", "6+2⏣/rebote", "4", "", "rebota (GM)", ""]}, {"w": "Pedras", "t": "III", "v": ["2/pedra", "", "6+2⏣/rebote", "4", "", "falla sólo con ⚀ · curva o tiro (GM)", ""]}, {"w": "Cerbatana", "t": "I", "v": ["2", "", "4⏣", "4 + ☣4/2", "", "☣ 4/turno durante 2 turnos · máis hits añade turnos", "ignora DEF · Restauración cura"]}, {"w": "Honda", "t": "I", "v": ["cargar 1 + 2/pedra · lanzar 1", "", "7 − n ⏣", "4 + n·d6", "", "n ≤3 · sin tirada · −3➣ mentras carga", "aturdir cancela a carga"]}, {"w": "Honda", "t": "II.I", "v": ["igual que I", "", "7 − n ⏣", "4 + n·d6", "", "n ≤6", "escolle II.I ou II.II"]}, {"w": "Honda", "t": "II.II", "v": ["carga 1 + 6 (3 pedras) · lanzar 1", "1", "6⏣", "4 + 3d6", "", "aturdir 1 · −3➣ mentras carga", "escolle II.I ou II.II"]}, {"w": "Honda", "t": "III", "v": ["igual que II", "", "igual que II", "igual que II", "", "todos os tiros fan: ½ dmg a ≤3 adyacentes", "necesita I + un dos II"]}, {"w": "Sangrado", "t": "I", "v": ["3 por carga", "", "", "siguiente hit +4🩸", "", "as cargas acumúlanse · ao fallar pérdense", "o mayor 🩸 gana"]}, {"w": "Dagas", "t": "I", "v": ["2/ataque", "", "1⏣", "ATK 8", "", "combo 3: cada 3º hit = ataque gratis", "fallar perde o turno"]}, {"w": "Dagas", "t": "II", "v": ["2/ataque", "", "1⏣", "ATK 8", "", "+1➣ max (3 ataques)", ""]}, {"w": "Dagas", "t": "III", "v": ["5", "2", "1⏣", "8 × 4 ataques", "", "+1🩸 por hit (≤5), aplicado ao final", "non perde o turno ao fallar · con Sangrado I: ≥4🩸"]}]}</script>
+<div id="scrim" class="scrim" aria-hidden="true"></div>
+<div id="fly" class="fly" aria-hidden="true"></div>
+<div id="diceWrap" class="dice-wrap">
+  <div id="picker" class="picker" hidden aria-hidden="true">
+    <div class="grid">
+      <span class="opt" data-n="1">1</span><span class="opt" data-n="2">2</span><span class="opt" data-n="3">3</span>
+      <span class="opt" data-n="4">4</span><span class="opt" data-n="5">5</span><span class="opt" data-n="6">6</span>
+      <span class="opt" data-n="7">7</span><span class="opt" data-n="8">8</span><span class="opt" data-n="9">9</span>
+    </div>
+    <div class="cap">Desliza a un número e solta</div>
+  </div>
+  <div id="sum" class="sum" hidden></div>
+  <div id="hint" class="hint">Toca para tirar<br>Mantén para ata 9</div>
+  <button id="tray" class="tray" type="button" aria-label="Tirar un dado. Toca para un, mantén para elixir ata nove, ou preme un número do 1 ao 9." title="Toca para tirar un dado. Mantén para elixir ata nove."><span id="slots" class="slots"></span></button>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script type="application/json" id="cards">{"H": [{"w": "Escudo", "t": "I", "v": ["0", "", "", "", "apuntando ×3: 6→18 (Lixeiro ×2: 12)", "", "apuntar ao terminar o turno · Machada (corpo a corpo), Balista II+ rómpeno"]}, {"w": "Machada", "t": "I", "v": ["2", "", "1⏣", "ATK+5 = 21", "", "", "rompe Escudo I"]}, {"w": "Machada", "t": "II", "v": ["1 empezar · 1/giro · 1 parar", "", "adyacente", "21 por giro a todos", "", "−1➣ mentras gira · non aplica inercia", "mantense entre turnos · rompe Escudo II"]}, {"w": "Machada", "t": "III", "v": ["3", "", "trayectoria 6⏣", "21 cada un, unha vez", "", "unha tirada por trayectoria", "fallo: daño 0 · termina en ti: volve · lanzada: non rompe escudos"]}, {"w": "Garrote", "t": "I", "v": ["2", "", "1⏣", "2×ATK = 32", "", "hit: objetivo −1➣, ti +1➣", ""]}, {"w": "Garrote", "t": "II", "v": ["2 (si fora de turno: do siguiente turno)", "1", "3⏣ en línea", "10", "", "sin tirada · empuxe 2⏣", "pódese usar en calquer momento · evasión/dbl-def aplican"]}, {"w": "Garrote", "t": "III", "v": ["0", "1", "⏣adyacentes", "", "", "aturdir 1 · cancela cargas", "pódese usar en calquer momento"]}, {"w": "Rede", "t": "I", "v": ["0", "1", "2⏣", "", "", "tirar para acertar · bloquea movimiento durante 2 turnos", "⚅ libérase con cortante · pódese usar en calquer momento"]}, {"w": "Rede", "t": "II", "v": ["1", "", "1⏣", "", "", "trampa · funciona sempre", "GM manda"]}, {"w": "Balista", "t": "I", "v": ["montar/desmontar 1 · disparar 2", "", "6⏣ en línea", "ATK × ½⏣ (8–48)", "", "perforar +2🩸 · a balista non se pode desplazar", ""]}, {"w": "Balista", "t": "II", "v": ["igual que I", "", "6⏣ en línea", "igual que I", "", "empuxa 1⏣ · rompe Escudo I, II", ""]}, {"w": "Balista", "t": "III", "v": ["igual que I", "1", "6⏣ · 3 ancho", "igual que I", "", "empuxa 3⏣", ""]}], "M": [{"w": "Lanza", "t": "I", "v": ["melee 3 · lanzar 2", "", "melee 2⏣ · lanzar 4⏣", "melee 13 · lanzar 15", "", "lanzar: fallo ⚀ · mayor distancia 6⏣ con ⚄⚅", "clavada: 2🩸 fijos, −2➣"]}, {"w": "Lanza", "t": "II", "v": ["lanzar 3", "", "4⏣ (mayor distancia 6⏣)", "15 cada unha, perforar", "", "+2🩸 a todos", "queda clavada solamente no último"]}, {"w": "Lanza", "t": "III", "v": ["lanzar 3 · ambas 4", "", "4⏣ · ambas 3⏣ (+2 mayor distancia)", "15 por lanza (disparadas)", "", "ambas a 1 objetivo: 2d6, si calquera ⚄⚅ = +2⏣, daño por dado", "leva dúas lanzas, melee sólo con unha"]}, {"w": "Escudo", "t": "I", "v": ["0", "", "", "", "apuntando ×3: 3→9 (Lixeiro ×2: 6)", "", ""]}, {"w": "Escudo", "t": "II", "v": ["2", "1", "tocando aliados", "", "9 en 3 direccións · ti + aliados", "pasiva: dbl-def ⚄⚅ en todas direccións", "alzado hasta o siguiente turno · pódese usar en calquer momento"]}, {"w": "Escudo", "t": "III", "v": ["3", "", "5⏣ en línea", "18 por pasada", "I: 3 direccións · II: 6", "empuxa 1⏣ · volve no siguiente turno", "lexos: DEF 3 · A balista non pode rompelo"]}, {"w": "Machada", "t": "I", "v": ["2", "", "1⏣", "ATK+5 = 18", "", "", "rompe Escudo I"]}, {"w": "Machada", "t": "II", "v": ["1 empezar · 1/giro · 1 parar", "", "adyacentes", "18 por giro a todos", "", "−1➣ mentras gira · non aplica inercia", "mantense entre turnos · rompe Escudo II"]}, {"w": "Machada", "t": "III", "v": ["3", "", "trayectoria 6⏣", "18 cada un, unha vez", "", "unha tirada por trayectoria", "fallo: daño 0 · termina en ti: volve · lanzada: non rompe escudos"]}, {"w": "Arco", "t": "I", "v": ["empezar 0 · ➣/carga · disparar 3", "", "=➣ (≤8)", "3×➣ (≤30)", "", "hit: d6 > ⌈5 − ➣/2⌉ · ➣ ≤10 · −1➣ mentras carga", "aturdir cancela a carga"]}, {"w": "Arco", "t": "II", "v": ["igual que I", "", "=2×➣ (≤10)", "4×➣ (≤40)", "", "hit: d6 > ⌈4 − ➣/2⌉", ""]}, {"w": "Arco", "t": "III", "v": ["igual que I", "", "=2×➣ (≤10) · area 7⏣", "4×➣ cada unha", "", "hit: d6 > ⌈4 − ➣/2⌉ · one roll", "debe avisarse cando se carga Arco III, a área defínese cando se dispara"]}, {"w": "Sangrado", "t": "I", "v": ["3 por carga", "", "", "siguiente hit +4🩸", "", "as cargas acumúlanse · ao fallar pérdense", "o mayor 🩸 gana"]}, {"w": "Restauración", "t": "I", "v": ["limpiar 3 · revivir ⌈HP/10⌉", "", "1⏣", "", "", "limpia 🩸 ☣ · revive a ½HP (H7 M5 L4)", "non cura"]}], "L": [{"w": "Lanza", "t": "I", "v": ["melee 3 · lanzar 2", "", "melee 2⏣ · lanzar 4⏣", "melee 8 · lanzar 10 (ignora DEF)", "", "lanzar: fallo ⚀ · mayor distancia 6⏣ on ⚄⚅", "clavada: 2🩸 fijo, −2➣"]}, {"w": "Pedras", "t": "I", "v": ["2/pedra", "", "6⏣", "6", "", "non perde o turno ao fallar · crit ⚄ 9, ⚅ 12", ""]}, {"w": "Pedras", "t": "II", "v": ["2/pedra", "", "6+2⏣/rebote", "6", "", "rebota (GM) · falla sólo con ⚀", ""]}, {"w": "Pedras", "t": "III", "v": ["2/pedra", "", "6+2⏣/rebote", "6", "", "falla sólo con ⚀ · curva o tiro (GM)", ""]}, {"w": "Cerbatana", "t": "I", "v": ["2", "", "4⏣", "4 + ☣4/2", "", "☣ 4/turno durante 2 turnos · máis hits añade turnos", "ignora DEF · Restauración cura"]}, {"w": "Honda", "t": "I", "v": ["cargar 1 + 2/pedra · lanzar 1", "", "7 − n ⏣", "4 + n·d6", "", "n ≤3 · sin tirada · −3➣ mentras carga", "aturdir cancela a carga"]}, {"w": "Honda", "t": "II.I", "v": ["igual que I", "", "7 − n ⏣", "4 + n·d6", "", "n ≤6", "escolle II.I ou II.II"]}, {"w": "Honda", "t": "II.II", "v": ["carga 1 + 6 (3 pedras) · lanzar 1", "1", "6⏣", "4 + 3d6", "", "aturdir 1 · −3➣ mentras carga", "escolle II.I ou II.II"]}, {"w": "Honda", "t": "III", "v": ["igual que II", "", "igual que II", "igual que II", "", "todos os tiros fan: ½ dmg a ≤3 adyacentes", "necesita I + un dos II"]}, {"w": "Sangrado", "t": "I", "v": ["3 por carga", "", "", "siguiente hit +4🩸", "", "as cargas acumúlanse · ao fallar pérdense", "o mayor 🩸 gana"]}, {"w": "Dagas", "t": "I", "v": ["2/ataque", "", "1⏣", "ATK 8", "", "combo 3: cada 3º hit = ataque gratis", "fallar perde o turno"]}, {"w": "Dagas", "t": "II", "v": ["2/ataque", "", "1⏣", "ATK 8", "", "+1➣ max (3 ataques)", ""]}, {"w": "Dagas", "t": "III", "v": ["5", "2", "1⏣", "8 × 4 ataques", "", "+1🩸 por hit (≤5), aplicado ao final", "non perde o turno ao fallar · con Sangrado I: ≥4🩸"]}]}</script>
 <script>
 const CARDS=JSON.parse(document.getElementById('cards').textContent);
 const CL={H:{n:'Pesado',c:'#8c2f1f',t:'#f3dcd6',s:{mp:2,store:1,atk:16,def:6,hp:70}},M:{n:'Medio',c:'#1d5c70',t:'#d6e7ec',s:{mp:3,store:1,atk:13,def:3,hp:50}},L:{n:'Lixeiro',c:'#3f6e2b',t:'#dfeadb',s:{mp:5,store:1,atk:8,def:0,hp:35}}};
@@ -108,6 +171,20 @@ const TR={
 H:[{k:'cd',l:'Cooldown (Escudo II/Garrote/Rede)',n:3},{k:'mach',l:'Machada giratoria',n:1},{k:'bal',l:'Balista montada',n:1},{k:'stun',l:'Aturdido / Atrapado',n:1}],
 M:[{k:'bow',l:'Carga arco (MP)',n:10},{k:'cd',l:'Cooldown (Escudo II)',n:1},{k:'mach',l:'Machada giratoria',n:1},{k:'stun',l:'Aturdido / Atrapado',n:1},{k:'bc',l:'Cargas de Sangrado',n:5}],
 L:[{k:'st',l:'Pedras cargadas (Honda)',n:6,dot:1},{k:'combo',l:'Combo',n:4},{k:'sp',l:'Lanza clavada / cargas sangrado',n:5},{k:'stun',l:'Aturdido / Atrapado',n:1}]};
+const PIPS2=[[28,28],[72,28],[28,50],[50,50],[72,50],[28,72],[72,72]],FACES2={1:[3],2:[0,6],3:[0,3,6],4:[0,1,5,6],5:[0,1,3,5,6],6:[0,1,2,4,5,6]};
+function dsvg(v,kind,col){const f={miss:['#e3dccb','#5c564b'],hit:['#ffffff','#1d1b17'],crit:[col,'#ffffff']}[kind];
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="18" fill="'+f[0]+'" stroke="#1d1b17" stroke-width="7"/>'+FACES2[v].map(i=>'<circle cx="'+PIPS2[i][0]+'" cy="'+PIPS2[i][1]+'" r="9.5" fill="'+f[1]+'"/>').join('')+'</svg>'}
+const DX={H:{miss:[1],hit:[2,3,4,5],crit:[[6,'×1.5']],punch:8,notes:[]},
+M:{miss:[1,2],hit:[3,4,5],crit:[[6,'×1.5']],punch:6,notes:[['Defensa dobre','sempre tes unha tirada ao seres golpeado: 6 (5–6 con Escudo II).']]},
+L:{miss:[1,2],hit:[3,4],crit:[[5,'×1.5'],[6,'×2']],punch:4,notes:[['Evasión','sempre tes unha tirada ao seres golpeado: 6 = evitas todo o dano.']]}};
+function diceBox(cls){const d=DX[cls],col=CL[cls].c;
+  const lab=(w,k)=>'<span class="sr">'+w+': </span>';
+  let h='<div class="dt"><div><span class="dh">Fallo</span><div class="dd">'+d.miss.map(v=>dsvg(v,'miss',col)).join('')+'</div></div>'
+  +'<div><span class="dh">Acerto</span><div class="dd">'+d.hit.map(v=>dsvg(v,'hit',col)).join('')+'</div></div>'
+  +'<div><span class="dh">Crit</span><div class="dc">'+d.crit.map(x=>'<div class="dd">'+dsvg(x[0],'crit',col)+'<span>'+x[1]+'</span></div>').join('')+'</div></div></div>';
+  h+='<div class="nt"><b>Puñada</b>: 2 MP · metade do ataque base ('+d.punch+').</div>';
+  d.notes.forEach(n=>{h+='<div class="nt"><b>'+n[0]+'</b>: '+n[1]+'</div>'});
+  return h}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S={v:1,t:0,chars:[],cur:null,locked:false};
@@ -139,7 +216,7 @@ function cardHTML(cls,w,t,v,extra){
   return '<div class="qh" style="background:'+col+'">'+esc(w)+' '+esc(t)+'</div>'+row(r1)+row(r2);
 }
 function findCard(cls,key){return (CARDS[cls]||[]).find(c=>c.w+'|'+c.t===key)}
-function cnt(c,f,l,sy){const n=Math.max(0,parseInt(c[f])||0);let b='';for(let i=0;i<n;i++)b+='<button class="sym" data-rm="'+f+'" aria-label="Quitar '+l+'">'+sy+'</button>';return '<span class="l">'+l+'</span>'+b+'<button class="mk" data-add="'+f+'" aria-label="Engadir '+l+'"></button>'}
+function cnt(c,f,l,sy){const n=Math.max(0,parseInt(c[f])||0);let b='';for(let i=0;i<n;i++)b+='<button class="sym" data-rm="'+f+'" aria-label="Quitar '+l+'">'+sy+'</button>';return '<span class="l">'+l+'</span>'+b+'<button class="mk" data-add="'+f+'" aria-label="Engadir '+l+'"></button><button class="rs" data-rs="num:'+f+'" aria-label="Poñer a 0: '+l+'"'+(n?'':' disabled')+'>✕</button>'}
 function render(){
   const tabs=$('#tabs');
   tabs.innerHTML=S.chars.map(c=>'<button class="tab'+(c.id===S.cur?' on':'')+'" style="--c:'+CL[c.cls].c+'" data-id="'+c.id+'">'+esc(c.name||CL[c.cls].n)+'</button>').join('');
@@ -150,7 +227,7 @@ function render(){
   const inp=(f,extra)=>'<input data-f="'+f+'" value="'+esc(c[f])+'"'+ro+(extra||'')+'>';
   const sb=(f,l)=>'<div class="sb"><small>'+l+'</small>'+inp(f,' inputmode="decimal"')+'</div>';
   const logs=c.log.slice(-4).map(x=>'<div>'+esc(x)+'</div>').join('');
-  const trh=TR[c.cls].map(d=>{const a=c.tr[d.k]||[];let b='';for(let i=0;i<d.n;i++)b+='<button class="mk'+(d.dot?' dot':'')+(a[i]?' on':'')+'" data-t="'+d.k+'" data-i="'+i+'" aria-label="'+esc(d.l)+' '+(i+1)+'"></button>';return '<div class="r"><span class="l">'+d.l+'</span>'+b+'</div>'}).join('');
+  const trh=TR[c.cls].map(d=>{const a=c.tr[d.k]||[];let b='';for(let i=0;i<d.n;i++)b+='<button class="mk'+(d.dot?' dot':'')+(a[i]?' on':'')+'" data-t="'+d.k+'" data-i="'+i+'" aria-label="'+esc(d.l)+' '+(i+1)+'"></button>';const any=a.some(Boolean);return '<div class="r"><span class="l">'+d.l+'</span>'+b+'<button class="rs" data-rs="tick:'+d.k+'" aria-label="Quitar todas as marcas: '+esc(d.l)+'"'+(any?'':' disabled')+'>✕</button></div>'}).join('');
   let sl='';
   for(let i=0;i<4;i++){const key=c.slots[i],cd=key&&findCard(c.cls,key);
     if(cd)sl+='<div class="slotw"><button class="card'+(S.locked?' lockd':'')+'" data-s="'+i+'">'+cardHTML(c.cls,cd.w,cd.t,cd.v)+'</button>'+(S.locked?'':'<button class="clr" data-x="'+i+'" aria-label="Baleirar rañura">✕</button>')+'</div>';
@@ -162,7 +239,7 @@ function render(){
   +'<div class="hp"><div class="hpt"><small>Salud · actual + cuentas</small><span class="mx">max <input data-f="hpMax" inputmode="decimal" value="'+esc(c.hpMax)+'"'+ro+'></span></div>'
   +'<div class="hpb"><button class="hpv'+(String(c.hp).length>4?' sm':'')+'" id="hpv">'+esc(c.hp)+'</button><button class="hpbtn" id="hpb">Toca para editar / sumar / restar</button></div><div class="ru">'+logs+'</div></div>'
   +'<div class="tr"><div class="r">'+cnt(c,'bleed','Sangrado','🩸')+'</div><div class="r">'+cnt(c,'poison','Veneno','☣️')+'</div>'+trh+'</div>'
-  +sl+'</div><div id="sy"></div>';
+  +diceBox(c.cls)+sl+'</div><div id="sy"></div>';
   note();
 }
 function open(h){$('#dlg').innerHTML=h;$('#ov').classList.add('on')}
@@ -175,7 +252,7 @@ function picker(i){
   list.forEach(cd=>{if(cd.w!==lastW){h+='<div class="pk">'+esc(cd.w)+'</div>';lastW=cd.w}h+='<button class="card" data-pick="'+esc(cd.w+'|'+cd.t)+'" style="margin-bottom:6px">'+cardHTML(c.cls,cd.w,cd.t,cd.v)+'</button>'});
   h+='<div class="row"><button class="btn" data-close>Pechar</button></div>';open(h);
 }
-let hv="",pendSlot=0;
+let hv="",pendSlot=0,pendRs='';
 function hpCalc(){
   const c=cur();hv='';
   open('<div class="calc"><h2>Salud</h2><div class="cur">Actual: <b>'+esc(c.hp)+'</b> · max '+esc(c.hpMax)+'</div><input id="hin" readonly value="" placeholder="0"><div class="keys">'
@@ -205,14 +282,221 @@ document.addEventListener('click',e=>{
   if(t.id==='hpv'||t.id==='hpb'){hpCalc();return}
   if(t.dataset.k!==undefined){const k=t.dataset.k;if(k==='b')hv=hv.slice(0,-1);else if(k==='c')hv='';else if(hv.length<5)hv+=k;$('#hin').value=hv;return}
   if(t.dataset.op){applyHp(t.dataset.op);return}
+  if(t.dataset.rs){const p=t.dataset.rs.split(':'),isT=p[0]==='tick';const lab=isT?(TR[c.cls].find(d=>d.k===p[1])||{}).l:(p[1]==='bleed'?'Sangrado':'Veneno');
+    pendRs=t.dataset.rs;
+    open('<h2>Quitar as marcas?</h2><p>'+(isT?'Desmarcaranse todas as caixas de «'+esc(lab)+'» e o contador volverá a 0.':'O contador de «'+esc(lab)+'» volverá a 0.')+'</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn d" id="rok">Quitar</button></div>');return}
+  if(t.id==='rok'){const p=(pendRs||'').split(':');if(p[0]==='tick')c.tr[p[1]]=[];else if(p[0]==='num')c[p[1]]='';pendRs='';save();close();render();return}
   if(t.dataset.add){c[t.dataset.add]=(parseInt(c[t.dataset.add])||0)+1;save();render();return}
   if(t.dataset.rm){c[t.dataset.rm]=Math.max(0,(parseInt(c[t.dataset.rm])||0)-1);save();render();return}
-  if(t.dataset.t){const a=c.tr[t.dataset.t]||(c.tr[t.dataset.t]=[]),i=+t.dataset.i;a[i]=!a[i];t.classList.toggle('on',a[i]);save();return}
+  if(t.dataset.t){const a=c.tr[t.dataset.t]||(c.tr[t.dataset.t]=[]),i=+t.dataset.i;a[i]=!a[i];t.classList.toggle('on',a[i]);const rb=t.parentNode.querySelector('.rs');if(rb)rb.disabled=!a.some(Boolean);save();return}
   if(t.dataset.x!==undefined){c.slots[+t.dataset.x]=null;save();render();return}
   if(t.dataset.s!==undefined&&!S.locked){pendSlot=+t.dataset.s;picker(pendSlot);return}
   if(t.dataset.pick){const i=pendSlot;c.slots[i]=t.dataset.pick;save();close();render();return}
 });
 document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f,c=cur();if(!f||!c||S.locked)return;c[f]=e.target.value;save();if(f==='name'){const tb=document.querySelector('.tab.on');if(tb)tb.textContent=c.name||CL[c.cls].n}});
+(()=>{
+const gid=id=>document.getElementById(id);
+const LAYOUT={1:[1],2:[2],3:[3],4:[2,2],5:[3,2],6:[3,3],7:[4,3],8:[4,4],9:[3,3,3]};
+// Centered grid of n dice that fits the viewport; returns die size and top-left of each die
+function diceGrid(n,W,H){
+  const rows=LAYOUT[n],nr=rows.length,nc=Math.max(...rows);
+  const pad=20,gk=0.16,cap=n===1?150:118;
+  const size=Math.max(24,Math.min(cap,(W-2*pad)/(nc+gk*(nc-1)),(H-2*pad)/(nr+gk*(nr-1))));
+  const gap=size*gk,totalH=nr*size+(nr-1)*gap,pos=[];
+  rows.forEach((cnt,r)=>{
+    const rowW=cnt*size+(cnt-1)*gap,x0=(W-rowW)/2,y0=(H-totalH)/2+r*(size+gap);
+    for(let c=0;c<cnt;c++)pos.push({x:x0+c*(size+gap),y:y0});
+  });
+  return {size,pos};
+}
+// Faces a rolling die shows, one per flip, ending on the real result.
+// No two neighbours are equal and the last flip always changes the face, so a roll can always be seen.
+function faceSeq(F,final,rnd){
+  const out=[];
+  for(let i=0;i<F;i++){
+    const bad=v=>v===out[i-1]||(i===F-1&&v===final);
+    let v=rnd(),t=0;
+    while(bad(v)&&t++<12)v=rnd();
+    while(bad(v))v=v%6+1;
+    out.push(v);
+  }
+  out.push(final);
+  return out;
+}
+const tray=gid('tray'),slotsEl=gid('slots'),picker=gid('picker'),diceWrap=gid('diceWrap'),sumEl=gid('sum'),hint=gid('hint');
+const scrim=gid('scrim'),fly=gid('fly'),live=gid('live'),opts=[...picker.querySelectorAll('.opt')];
+const PIPS=[[28,28],[72,28],[28,50],[50,50],[72,50],[28,72],[72,72]];
+const FACES={1:[3],2:[0,6],3:[0,3,6],4:[0,1,5,6],5:[0,1,3,5,6],6:[0,1,2,4,5,6]};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp01=u=>Math.max(0,Math.min(1,u));
+const rand6=()=>{
+  try{const a=new Uint32Array(1);let x;do{crypto.getRandomValues(a);x=a[0];}while(x>=4294967292);return x%6+1;}
+  catch(e){return 1+Math.floor(Math.random()*6);}
+};
+const pipsHTML=v=>FACES[v].map(i=>`<circle class="d-pip" cx="${PIPS[i][0]}" cy="${PIPS[i][1]}" r="8.6"/>`).join('');
+
+// Flat die for the corner tray
+function makeDie(size,v){
+  const d=document.createElement('span');d.className='die';d.style.setProperty('--s',size+'px');
+  d.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><rect class="d-face" x="3" y="3" width="94" height="94" rx="20"/>'+pipsHTML(v)+'</svg>';
+  return d;
+}
+function buildTray(vals,hidden){
+  const n=vals.length,size=n===1?52:28,slots=[];
+  slotsEl.textContent='';
+  let i=0;
+  for(const cnt of LAYOUT[n]){
+    const row=document.createElement('span');row.className='drow';
+    for(let c=0;c<cnt;c++){
+      const d=makeDie(size,vals[i++]);
+      if(hidden)d.style.visibility='hidden';
+      row.appendChild(d);slots.push(d);
+    }
+    slotsEl.appendChild(row);
+  }
+  return slots;
+}
+buildTray([5]);
+
+// A die in flight. It tumbles: it spins, bounces, and squashes edge-on while its face changes,
+// so every number it passes through is seen. The last change lands on the real result.
+function makeFly(size,v){
+  const w=document.createElement('span');w.className='fd';w.style.setProperty('--s',size+'px');
+  w.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><rect class="d-face" x="3" y="3" width="94" height="94" rx="20"/><g class="pp">'+pipsHTML(v)+'</g></svg>';
+  const sh=document.createElement('span');sh.className='dshadow';sh.style.setProperty('--s',size+'px');
+  return {w,sh,pp:w.querySelector('.pp'),shown:v,size,landed:false};
+}
+function setFace(d,v){if(d.shown!==v){d.shown=v;d.pp.innerHTML=pipsHTML(v);}}
+// cx,cy: where the die touches the table; z: height above it; sc: size; rot: degrees; sx,sy: squash
+function place(d,cx,cy,z,sc,rot,sx,sy){
+  const s=d.size,Z=d.p.Z,k=Math.min(1,z/Z),big=sc*(1+.3*z/Z);
+  d.w.style.transform='translate('+(cx-s/2).toFixed(1)+'px,'+(cy-z*.55-s/2).toFixed(1)+'px) rotate('+rot.toFixed(1)+'deg) scale('+(big*sx).toFixed(3)+','+(big*sy).toFixed(3)+')';
+  d.sh.style.transform='translate('+(cx+4+z*.22-s/2).toFixed(1)+'px,'+(cy+6+z*.3-s/2).toFixed(1)+'px) scale('+(sc*(1-.12*k)).toFixed(3)+')';
+  d.sh.style.opacity=(.42*(1-.6*k)).toFixed(3);
+}
+// Bounces get lower and shorter; the roll slows down like friction
+const BOUNCES=[{a:0,b:.42,h:1},{a:.42,b:.70,h:.45},{a:.70,b:.88,h:.2},{a:.88,b:1,h:.07}];
+function pose(d,u){
+  const p=d.p,g=1-Math.pow(1-u,2.2),r=1-Math.pow(1-u,2.4);
+  let z=0;
+  for(const b of BOUNCES)if(u>=b.a&&u<=b.b){const v=(u-b.a)/(b.b-b.a);z=4*b.h*v*(1-v)*p.Z;break;}
+  // P counts flips: fast at first, slowing to a stop at the final face
+  const P=p.F*(1-Math.pow(1-u,2)),c=Math.floor(P+1e-9),f=P-c,sq=Math.max(.14,Math.abs(Math.cos(Math.PI*f)));
+  return {cx:p.sx+(p.ex-p.sx)*g,cy:p.sy+(p.ey-p.sy)*g,z,sc:p.s0+(1-p.s0)*g,rot:p.rot0*(1-r),
+    sx:c%2?1:sq,sy:c%2?sq:1,face:p.seq[Math.min(p.F,Math.floor(P+.5))]};
+}
+// Runs step(t) every frame for total ms. A timer finishes it if frames stop (a hidden tab), so a roll can never hang.
+function runFrames(total,step,stop){
+  return new Promise(res=>{
+    let done=false;const t0=performance.now();
+    const end=()=>{if(done)return;done=true;res();};
+    const f=now=>{
+      if(done)return;
+      if(stop&&stop()){step(total);end();return;}
+      const t=now-t0;step(Math.min(t,total));
+      if(t>=total)end();else requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+    setTimeout(()=>{if(!done){step(total);end();}},total+600);
+  });
+}
+
+let rolling=false;
+async function roll(count){
+  if(rolling)return;
+  const n=Math.max(1,Math.min(9,count|0||1));
+  rolling=true;tray.setAttribute('aria-busy','true');
+  closePicker();hint.hidden=true;sumEl.hidden=true;
+  const vals=Array.from({length:n},rand6);
+  let slots=[];
+  try{
+    slots=buildTray(vals,true);
+    const from=slots.map(s=>s.getBoundingClientRect());
+    const g=diceGrid(n,window.innerWidth,window.innerHeight),size=g.size;
+    scrim.classList.add('on');
+
+    // One die per result, thrown from its slot in the corner to its place in the middle grid
+    const dice=vals.map((v,i)=>{
+      const F=8+Math.floor(Math.random()*4),seq=faceSeq(F,v,rand6),d=makeFly(size,seq[0]),f=from[i];
+      const sx=f.left+f.width/2,sy=f.top+f.height/2,ex=g.pos[i].x+size/2,ey=g.pos[i].y+size/2;
+      const dir=ex>=sx?-1:1,turns=1+Math.floor(Math.random()*2);
+      d.p={sx,sy,ex,ey,s0:f.width/size,Z:size*.85*(.85+Math.random()*.3),tk:.92+Math.random()*.16,F,seq,
+        rot0:dir*(360*turns+Math.random()*90)};
+      return d;
+    });
+    dice.forEach(d=>fly.appendChild(d.sh));
+    dice.forEach(d=>fly.appendChild(d.w));
+    const at=(d,u)=>{const q=pose(d,u);setFace(d,q.face);place(d,q.cx,q.cy,q.z,q.sc,q.rot,q.sx,q.sy);};
+    dice.forEach(d=>at(d,0));
+
+    // Roll out to the middle of the screen
+    const T=1500,stag=70;
+    await runFrames(T*1.08+stag*(n-1),t=>dice.forEach((d,i)=>{
+      const u=clamp01((t-i*stag)/(T*d.p.tk));
+      at(d,u);
+      if(u>=1&&!d.landed){d.landed=true;d.w.classList.add('landed');}
+    }));
+
+    // Show the numbers for a second
+    await wait(1000);
+
+    // Back to the corner
+    const to=slots.map(s=>s.getBoundingClientRect());
+    scrim.classList.remove('on');
+    const D3=560,s3=35;
+    await runFrames(D3+s3*(n-1),t=>dice.forEach((d,i)=>{
+      const u=clamp01((t-i*s3)/D3),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,tr=to[i];
+      const tcx=tr.left+tr.width/2,tcy=tr.top+tr.height/2;
+      place(d,d.p.ex+(tcx-d.p.ex)*e,d.p.ey+(tcy-d.p.ey)*e,Math.sin(Math.PI*u)*size*.25,1+(tr.width/size-1)*e,0,1,1);
+    }));
+  }catch(err){
+    try{console.error(err);}catch(e){}
+  }finally{
+    slots.forEach(s=>{s.style.visibility='';});
+    fly.textContent='';scrim.classList.remove('on');
+    const total=vals.reduce((a,b)=>a+b,0);
+    if(n>1){sumEl.textContent='Total '+total;sumEl.hidden=false;}
+    tray.setAttribute('aria-label','Dados: '+vals.join(', ')+(n>1?'. Total '+total:'')+'. Toca para tirar de novo, mantén para elixir cantos, ou preme un número do 1 ao 9.');
+    live.textContent=n===1?'Saíu '+vals[0]:'Saíron '+vals.join(', ')+'. Total '+total;
+    rolling=false;tray.removeAttribute('aria-busy');
+  }
+}
+
+// Tap = one die. Hold = number picker; slide to a number and release.
+let press=null,holdT=0,pickN=1;
+function setPick(n){pickN=n;opts.forEach(o=>o.classList.toggle('on',+o.dataset.n===n));}
+function openPicker(){setPick(1);picker.hidden=false;picker.setAttribute('aria-hidden','false');diceWrap.classList.add('picking');}
+function closePicker(){picker.hidden=true;picker.setAttribute('aria-hidden','true');diceWrap.classList.remove('picking');}
+tray.addEventListener('pointerdown',e=>{
+  if(rolling||(e.pointerType==='mouse'&&e.button!==0))return;
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,open:false};
+  holdT=setTimeout(()=>{if(press){press.open=true;openPicker();}},380);
+});
+window.addEventListener('pointermove',e=>{
+  if(!press||e.pointerId!==press.id)return;
+  if(!press.open){
+    if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>14){clearTimeout(holdT);press=null;}
+    return;
+  }
+  const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest&&el.closest('.opt');
+  if(o)setPick(+o.dataset.n);
+});
+function endPress(e,cancel){
+  if(!press||e.pointerId!==press.id)return;
+  clearTimeout(holdT);
+  const p=press;press=null;
+  if(p.open){closePicker();if(!cancel)roll(pickN);}
+  else if(!cancel)roll(1);
+}
+window.addEventListener('pointerup',e=>endPress(e,false));
+window.addEventListener('pointercancel',e=>endPress(e,true));
+tray.addEventListener('contextmenu',e=>e.preventDefault());
+tray.addEventListener('click',e=>{if(e.detail===0)roll(1);});
+tray.addEventListener('keydown',e=>{if(/^[1-9]$/.test(e.key)){e.preventDefault();roll(+e.key);}});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&press){clearTimeout(holdT);press=null;closePicker();}
+});
+})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 load();if(!S.cur&&S.chars[0])S.cur=S.chars[0].id;render();initRemote();
 </script>
