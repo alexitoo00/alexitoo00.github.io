@@ -152,12 +152,31 @@ textarea{width:100%;height:150px;font:12px monospace;border:2px solid #1d1b17}
 .dc{display:flex;flex-direction:column;gap:2px}
 .nt{border-left:4px solid var(--c);padding:3px 8px;font-size:13px;background:#fff}.nt b{font-weight:700}
 @media (prefers-reduced-motion:reduce){.picker{animation:none}}
+
+.tk{display:flex;align-items:center;gap:10px;border:2px solid var(--c);padding:4px 8px}
+.tkp{flex:0 0 auto;width:48px;height:48px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.tkt{flex:1;min-width:0;line-height:1.25}
+.tkt b{display:block;font-size:14px}
+.tkt small{display:block;font-size:12px;color:#5c564b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .btn{flex:0 0 auto;padding:8px 10px;font-size:14px}
+.tkpre{display:grid;place-items:center;padding:4px 0 0}
+.tks,.tkc{display:flex;gap:8px;flex-wrap:wrap}
+.tks button,.tkc button{width:56px;height:56px;border:2px solid #b9b19f;background:#fff;border-radius:6px;padding:0;display:grid;place-items:center}
+.tkc button{width:46px;height:46px}
+.tks button.on,.tkc button.on{border-color:#1d1b17;box-shadow:inset 0 0 0 2px #1d1b17}
+.tks button:disabled,.tkc button:disabled{opacity:.45}
+.jt{font-size:15px;line-height:1.4;margin:2px 0 4px}
+.jc{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1;text-align:center;margin:6px 0}
+.nt{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:90;max-width:min(92vw,460px);padding:10px 14px;border-radius:6px;background:#1d1b17;color:#fff;font-weight:600;font-size:14px;text-align:center;box-shadow:0 4px 14px #0005}
+.nt.ok{background:#1d5c2b}
+.nt.bad{background:#8c2f1f}
 </style>
 </head>
 <body>
 <div id="bar"><div id="tabs"></div><button class="ib" id="add" aria-label="Engadir personaxe">+</button><button class="ib" id="lock" aria-label="Bloquear edicións">🔓</button><button class="ib" id="bk" aria-label="Copia de seguridade">⋯</button></div>
 <div id="main"></div>
 <div id="ov"><div id="dlg"></div></div>
+<div id="nt" class="nt" role="status" aria-live="polite" hidden></div>
 <div id="scrim" class="scrim" aria-hidden="true"></div>
 <div id="fly" class="fly" aria-hidden="true"></div>
 <div id="diceWrap" class="dice-wrap">
@@ -262,7 +281,7 @@ function render(){
     else sl+='<button class="slot'+(S.locked?' lockd':'')+'" data-s="'+i+'">+ Rañura '+(i+1)+'</button>';}
   m.style.setProperty('--c',k.c);
   m.innerHTML='<div class="sheet" style="--c:'+k.c+'"><div class="sh" style="background:'+k.c+'"><h1>'+k.n+'</h1><button class="del" id="del" aria-label="Eliminar personaxe">✕</button></div>'
-  +'<div class="ln">Personaje '+inp('name')+'</div><div class="ln">Xogador '+inp('player')+'</div>'
+  +'<div class="ln">Personaje '+inp('name')+'</div><div class="ln">Xogador '+inp('player')+'</div>'+tkRow(c)
   +'<div class="sg">'+sb('mp','MP / turno')+sb('store','MP gardado (1)')+sb('atk','Ataque')+sb('def','Defensa')+'</div>'
   +'<div class="hp"><div class="hpt"><small>Salud · actual + cuentas</small><span class="mx">max <input data-f="hpMax" inputmode="decimal" value="'+esc(c.hpMax)+'"'+ro+'></span></div>'
   +'<div class="hpb"><button class="hpv'+(String(c.hp).length>4?' sm':'')+'" id="hpv">'+esc(c.hp)+'</button><button class="hpbtn" id="hpb">Toca para editar / sumar / restar</button></div>'
@@ -272,8 +291,8 @@ function render(){
   +diceBox(c.cls)+sl+'</div><div id="sy"></div>';
   note();
 }
-function open(h){$('#dlg').innerHTML=h;$('#ov').classList.add('on')}
-function close(){$('#ov').classList.remove('on')}
+function open(h){jOpen=false;$('#dlg').innerHTML=h;$('#ov').classList.add('on')}
+function close(){jOpen=false;$('#ov').classList.remove('on')}
 function pickClass(){
   open('<h2>Nova personaxe</h2><div class="cls">'+['H','M','L'].map(x=>'<button data-new="'+x+'" style="background:'+CL[x].c+'">'+CL[x].n+'<small>MP '+CL[x].s.mp+' · ATK '+CL[x].s.atk+' · DEF '+CL[x].s.def+' · HP '+CL[x].s.hp+'</small></button>').join('')+'</div><div class="row"><button class="btn" data-close>Cancelar</button></div>');
 }
@@ -281,6 +300,101 @@ function picker(i){
   const c=cur(),list=CARDS[c.cls];let h='<h2>Rañura '+(i+1)+' · '+CL[c.cls].n+'</h2>',lastW='';
   list.forEach(cd=>{if(cd.w!==lastW){h+='<div class="pk">'+esc(cd.w)+'</div>';lastW=cd.w}h+='<button class="card" data-pick="'+esc(cd.w+'|'+cd.t)+'" style="margin-bottom:6px">'+cardHTML(c.cls,cd.w,cd.t,cd.v)+'</button>'});
   h+='<div class="row"><button class="btn" data-close>Pechar</button></div>';open(h);
+}
+
+/* ---------- Token and joining a game ---------- */
+// The token of a character on the Hex board: its letter comes from the class, color and shape are chosen here
+const TOKC=[['#FFE45C','Amarelo'],['#FF9EA0','Vermello claro'],['#C9A8F2','Violeta claro'],['#9CCBF5','Azul claro'],['#FFC285','Laranxa claro'],['#A9E0A0','Verde claro']];
+const TOKSH=[['hex','Hexágono'],['tri','Triángulo'],['circle','Círculo']],TOKLET={H:'P',M:'M',L:'L'},TOKDEF={H:'#FFE45C',M:'#9CCBF5',L:'#A9E0A0'};
+const tokOf=c=>({color:TOKC.some(x=>x[0]===c.tcl)?c.tcl:TOKDEF[c.cls]||TOKC[0][0],shape:TOKSH.some(x=>x[0]===c.tsh)?c.tsh:'hex',letter:TOKLET[c.cls]||'P'});
+function tokSvg(color,letter,sz,shape){
+  const f='fill="'+color+'" stroke="#1d1b17" stroke-opacity=".6" stroke-width=".08" stroke-linejoin="round"',tri=shape==='tri';
+  const hex=[0,1,2,3,4,5].map(i=>(Math.cos(Math.PI/3*i)).toFixed(3)+','+(Math.sin(Math.PI/3*i)).toFixed(3)).join(' ');
+  const body=shape==='circle'?'<circle r="1" '+f+'/>':tri?'<polygon points="0,-1.04 0.9,0.52 -0.9,0.52" '+f+'/>':'<polygon points="'+hex+'" '+f+'/>';
+  return '<svg viewBox="-1.1 -1.1 2.2 2.2" width="'+sz+'" height="'+sz+'" aria-hidden="true">'+body+'<text x="0" y="'+(tri?0.1:0.03)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(tri?0.82:1.05)+'" font-weight="700" fill="#1d1b17" font-family="system-ui,sans-serif">'+letter+'</text></svg>';
+}
+const nameIn=(list,k)=>(list.find(x=>x[0]===k)||['',''])[1];
+function tkRow(c){
+  const t=tokOf(c);
+  return '<div class="tk"><button class="tkp" id="tkp" aria-label="Cambiar a ficha: cor e forma">'+tokSvg(t.color,t.letter,44,t.shape)+'</button><div class="tkt"><b>Ficha no taboleiro</b><small>'+esc(nameIn(TOKSH,t.shape))+' · '+esc(nameIn(TOKC,t.color))+'</small></div><button class="btn p" id="join">'+(jn&&!jn.done?'Unión en curso…':'Unirse a partida')+'</button></div>';
+}
+function tokDlg(){
+  const c=cur();if(!c)return;
+  const t=tokOf(c),d=S.locked?' disabled':'';
+  open('<h2>Ficha de '+esc(c.name||CL[c.cls].n)+'</h2><div class="tkpre">'+tokSvg(t.color,t.letter,96,t.shape)+'</div>'
+   +'<div class="pk">Forma</div><div class="tks">'+TOKSH.map(x=>'<button data-tsh="'+x[0]+'" class="'+(x[0]===t.shape?'on':'')+'" aria-label="'+x[1]+'" aria-pressed="'+(x[0]===t.shape)+'"'+d+'>'+tokSvg('#e3dccb',t.letter,40,x[0])+'</button>').join('')+'</div>'
+   +'<div class="pk">Cor</div><div class="tkc">'+TOKC.map(x=>'<button data-tcl="'+x[0]+'" class="'+(x[0]===t.color?'on':'')+'" aria-label="'+x[1]+'" aria-pressed="'+(x[0]===t.color)+'"'+d+'>'+tokSvg(x[0],'',34,'hex')+'</button>').join('')+'</div>'
+   +'<p class="hn">'+(S.locked?'As edicións están bloqueadas (🔒). ':'')+'A letra ('+t.letter+') vén da clase e non cambia. Esta ficha é a que verá o anfitrión ao unirte.</p>'
+   +'<div class="row"><button class="btn p" data-close>Feito</button></div>');
+}
+let jn=null,jOpen=false,jTick=0,ntT=0;
+const unesc=h=>{const x=document.createElement('textarea');x.innerHTML=h;return x.value};
+function notify(msg,kind){
+  const e=$('#nt');e.textContent=msg;e.className='nt'+(kind?' '+kind:'');e.hidden=false;
+  clearTimeout(ntT);ntT=setTimeout(()=>{e.hidden=true},8000);
+  try{if(navigator.vibrate)navigator.vibrate(kind==='bad'?[60,40,60]:40)}catch(_){}
+}
+function loadNet(){
+  if(window.HexNet)return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src='hexnet.js';
+    sc.onload=()=>window.HexNet?res():rej(new Error('x'));sc.onerror=()=>rej(new Error('x'));
+    document.head.appendChild(sc);
+  });
+}
+const REJ={denied:'O anfitrión rexeitou a solicitude.',timeout:'O anfitrión non respondeu a tempo.',already:'Esta personaxe xa se uniu a esa partida.',busy:'O anfitrión ten moitas solicitudes ou a lista está chea. Téntao de novo máis tarde.',invalid:'O anfitrión non puido aceptar a solicitude.',closed:'O anfitrión deixou de hospedar a partida.'};
+function jInfo(j){
+  const n=esc(j.name),s=j.st,d=j.d||{};
+  if(s==='finding')return ['Buscando partida…','Procurando unha partida na túa rede.',''];
+  if(s==='connecting')return ['Partida atopada','Enviando a solicitude para '+n+'…',''];
+  if(s==='waiting')return ['Agardando resposta','O anfitrión decide se aceptar a '+n+'.','wait'];
+  if(s==='accepted')return ['Aceptado','O anfitrión vai colocar a ficha de '+n+' no taboleiro. Podes pechar esta xanela.','ok'];
+  if(s==='placed')return ['A ficha está no taboleiro','A ficha de '+n+' xa está en xogo. A conexión pechouse.','ok'];
+  if(s==='rejected')return ['Solicitude rexeitada',REJ[d.reason]||REJ.invalid,'bad'];
+  if(s==='removed')return ['Ficha retirada','O anfitrión quitou a ficha de '+n+' da lista.','bad'];
+  if(s==='lost')return ['Conexión perdida','Perdeuse a conexión co anfitrión. A ficha de '+n+' segue na súa lista.','bad'];
+  if(s==='closed')return ['Conexión pechada','O anfitrión pechou a conexión antes de responder.','bad'];
+  if(s==='nohost')return ['Non hai ningunha partida','Non atopei ningunha partida nesta rede. Comproba que estás na mesma Wi-Fi que o anfitrión e que el premeu «Host a game» no taboleiro.','bad'];
+  if(s==='timeout')return ['Sen resposta','O anfitrión non respondeu.','bad'];
+  if(s==='nolib')return ['Non se pode unir desde aquí','Esta vista non pode abrir conexións. Abre a app desde alexitoo00.github.io/hexgame/.','bad'];
+  if(s==='noweb')return ['Non se pode unir','Este navegador non pode conectarse a outros dispositivos.','bad'];
+  return ['Algo fallou',esc(d.message||'Non se puido unir á partida.'),'bad'];
+}
+const jActive=j=>!!j&&['finding','connecting','waiting'].includes(j.st);
+function joinDlg(){
+  if(!jn)return;
+  const [t,b,k]=jInfo(jn),act=jActive(jn);
+  open('<h2>'+(k==='ok'?'✔ ':k==='bad'?'✖ ':'')+t+'</h2><p class="jt">'+b+'</p>'+(k==='wait'?'<div class="jc" id="jc">'+jLeft()+'</div>':'')
+   +'<div class="row">'+(act?'<button class="btn d" id="jx">Cancelar</button>':jn.st==='accepted'?'':'<button class="btn" id="jre">Tentar de novo</button>')+'<button class="btn p" data-close>Pechar</button></div>');
+  jOpen=true;
+}
+const jLeft=()=>Math.max(0,Math.ceil((jn.secs||15)-(Date.now()-jn.t0)/1000));
+function jStop(){clearInterval(jTick);jTick=0}
+function jStatus(s,d){
+  if(!jn)return;
+  jn.st=s;jn.d=d||{};
+  if(s==='waiting'){jn.t0=Date.now();jn.secs=jn.d.secs||15;jStop();jTick=setInterval(()=>{const e=$('#jc');if(e&&jOpen)e.textContent=jLeft()},250)}
+  else jStop();
+  const fin=['rejected','placed','removed','closed','lost','nohost','timeout','error','nolib','noweb','cancelled'];
+  if(fin.includes(s)){
+    jn.done=true;
+    if(s!=='cancelled'){const [t,b,k]=jInfo(jn);notify((k==='bad'?'✖ ':'✔ ')+t+'. '+unesc(b.replace(/<[^>]*>/g,'')),k==='bad'?'bad':'ok')}
+  }else if(s==='accepted'){notify('✔ Aceptado. O anfitrión colocará a túa ficha no taboleiro.','ok')}
+  if(jOpen&&s!=='cancelled')joinDlg();
+  const bt=$('#join');if(bt)bt.textContent=jn.done||!jn?'Unirse a partida':'Unión en curso…';
+}
+function joinStart(){
+  const c=cur();if(!c)return;
+  if(jn&&!jn.done){joinDlg();return}
+  const t=tokOf(c);
+  jn={name:c.name||CL[c.cls].n,st:'finding',done:false,d:{}};
+  joinDlg();
+  const bt=$('#join');if(bt)bt.textContent='Unión en curso…';
+  loadNet().then(()=>{
+    if(!jn||jn.done)return;
+    if(!HexNet.available()){jStatus('noweb');return}
+    jn.h=HexNet.join({cid:c.id,name:c.name||CL[c.cls].n,player:c.player||'',letter:t.letter,color:t.color,shape:t.shape},jStatus);
+  }).catch(()=>{if(jn&&!jn.done)jStatus('nolib')});
 }
 let hv="",pendSlot=0,pendRs='';
 function hpCalc(){
@@ -332,6 +446,12 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-close')){close();return}
   if(t.dataset.new){const n=mk(t.dataset.new);S.chars.push(n);S.cur=n.id;save();close();render();return}
   if(!c)return;
+  if(t.id==='tkp'){tokDlg();return}
+  if(t.dataset.tsh){if(!S.locked){c.tsh=t.dataset.tsh;save();render();tokDlg()}return}
+  if(t.dataset.tcl){if(!S.locked){c.tcl=t.dataset.tcl;save();render();tokDlg()}return}
+  if(t.id==='join'){joinStart();return}
+  if(t.id==='jx'){if(jn&&jn.h)jn.h.cancel();else if(jn)jStatus('cancelled');close();return}
+  if(t.id==='jre'){jn=null;joinStart();return}
   if(t.id==='del'){open('<h2>Eliminar personaxe?</h2><p>'+esc(c.name||CL[c.cls].n)+' borrarase de forma definitiva.</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn d" id="dok">Eliminar</button></div>');return}
   if(t.id==='dok'){S.chars=S.chars.filter(x=>x.id!==c.id);S.cur=S.chars[0]?.id||null;save();close();render();return}
   if(t.id==='hpv'||t.id==='hpb'){hpCalc();return}
