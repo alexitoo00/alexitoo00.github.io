@@ -329,6 +329,11 @@ textarea.txt{display:block}
 /* Players from companion apps: join requests (top right) and the list of tokens waiting to be placed */
 .menubtn{position:relative}
 .menubtn.hosting::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:#2F9E44;border:2px solid var(--panel)}
+.hcode{margin:8px 0 2px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hcode[hidden]{display:none}
+.hcode span{font-size:12px;color:var(--muted)}
+.hcode b{font:700 26px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;user-select:all}
+.hcode small{flex-basis:100%;font-size:12px;color:var(--muted)}
 .rcol{position:fixed;z-index:24;top:calc(64px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:min(280px,calc(100vw - 24px));max-height:calc(100vh - 170px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .jreqs{display:flex;flex-direction:column;gap:8px}
 .jreq{pointer-events:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px var(--shadow);animation:jin .22s ease-out}
@@ -378,6 +383,7 @@ textarea.txt{display:block}
         <section><h2>Players on this network</h2>
           <div class="row"><button id="hostBtn" class="tool" type="button">Host a game</button></div>
           <p id="hostNote" class="note">Players open the Hex Game Companion on the same Wi-Fi and press Join. You accept each one, then place their token on the board.</p>
+          <div id="hostCode" class="hcode" hidden></div>
         </section>
         <section id="instSec" hidden><h2>App</h2>
           <div class="row"><button id="instBtn" class="tool" type="button">Install as an app</button></div>
@@ -3244,7 +3250,7 @@ cpEl.addEventListener('keydown',e=>{
 // placed once. A token taken off the board goes back to the list: the list is simply every player in the roster that is not on the board.
 const CLASS_NAME={P:'Heavy',M:'Medium',L:'Light'};
 const REQ_SECS=15,REQ_MAX=5,ROSTER_MAX=24;
-const poolEl=$('pool'),poolBody=$('poolList'),reqsEl=$('jreqs'),hostBtn=$('hostBtn'),hostNote=$('hostNote');
+const poolEl=$('pool'),poolBody=$('poolList'),reqsEl=$('jreqs'),hostBtn=$('hostBtn'),hostNote=$('hostNote'),hostCode=$('hostCode');
 let poolOpen=true,poolSig='',poolArmX=null,poolArmT=0;
 try{poolOpen=localStorage.getItem('hexboard-pool')!=='0';}catch(e){}
 
@@ -3363,18 +3369,28 @@ function loadNet(){
   });
 }
 const HOST_NOTE='Players open the Hex Game Companion on the same Wi-Fi and press Join. You accept each one, then place their token on the board.';
+let hostInfo=null;
 function setHostUI(s,d){
   hostState=s;
   const on=s==='starting'||s==='hosting'||s==='reconnecting';
+  if(s==='hosting')hostInfo=d||null;else if(s!=='reconnecting')hostInfo=null;
   hostBtn.textContent=s==='starting'?'Cancel':on?'Stop hosting':'Host a game';
   $('bar').classList.toggle('hosting',s==='hosting'||s==='reconnecting');
+  const hi=s==='hosting'||s==='reconnecting'?hostInfo:null;
   hostNote.textContent=s==='starting'?'Finding your network…'
-    :s==='hosting'?'Hosting. Players on this network can press Join in their companion app.'
+    :s==='hosting'?(d&&d.auto?'Hosting. Players on this network can press Join in their companion app (network '+String(d.key||'').slice(0,4)+').'
+      :d&&d.pending?'Hosting. Still finding your network; the code below already works.'
+      :'Hosting with a code only. '+((d&&d.why)||'')+' Players type the code below in their companion app.')
     :s==='reconnecting'?'Lost the matchmaking service for a moment. Trying again…'
     :s==='error'?((d&&d.message)||'Couldn’t start hosting.')
     :s==='nolib'?'Hosting works from the GitHub page of the app (alexitoo00.github.io/hexgame/board.html). This view can’t open connections.'
     :s==='noweb'?'This browser can’t open connections to other devices.'
     :HOST_NOTE;
+  hostCode.hidden=!(hi&&hi.code);
+  if(hi&&hi.code&&hostCode.dataset.c!==hi.code){
+    hostCode.dataset.c=hi.code;
+    hostCode.innerHTML='<span>Code</span><b>'+esc(hi.code)+'</b><small>If a companion can’t find this game by itself (a VPN, another network), it can type this code in its Join window.</small>';
+  }
 }
 async function startHost(){
   if(hostH){stopHost();return;}

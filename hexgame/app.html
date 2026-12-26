@@ -167,6 +167,11 @@ textarea{width:100%;height:150px;font:12px monospace;border:2px solid #1d1b17}
 .tks button:disabled,.tkc button:disabled{opacity:.45}
 .jt{font-size:15px;line-height:1.4;margin:2px 0 4px}
 .jc{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1;text-align:center;margin:6px 0}
+.jd{margin-top:8px;font-size:12px;color:#6b6659;word-break:break-word}
+.jcr{display:flex;gap:8px;margin:10px 0 4px}
+.jcr input{flex:1 1 auto;min-width:0;border:2px solid #1d1b17;border-radius:3px;padding:8px 10px;font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#fff}
+.jcr input.bad{border-color:#8c2f1f;background:#fbeae6}
+.jcr .btn{flex:0 0 auto}
 .jnote{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:90;max-width:min(92vw,460px);padding:10px 14px;border-radius:6px;background:#1d1b17;color:#fff;font-weight:600;font-size:14px;text-align:center;box-shadow:0 4px 14px #0005}
 .jnote.ok{background:#1d5c2b}
 .jnote.bad{background:#8c2f1f}
@@ -343,9 +348,11 @@ function loadNet(){
   });
 }
 const REJ={denied:'O anfitrión rexeitou a solicitude.',timeout:'O anfitrión non respondeu a tempo.',already:'Esta personaxe xa se uniu a esa partida.',busy:'O anfitrión ten moitas solicitudes ou a lista está chea. Téntao de novo máis tarde.',invalid:'O anfitrión non puido aceptar a solicitude.',closed:'O anfitrión deixou de hospedar a partida.'};
+const jTag=d=>d&&d.key?' (rede '+esc(d.key)+')':'';
 function jInfo(j){
   const n=esc(j.name),s=j.st,d=j.d||{};
-  if(s==='finding')return ['Buscando partida…','Procurando unha partida na túa rede.',''];
+  if(s==='finding')return ['Buscando partida…',j.code?'Procurando a partida co código '+esc(j.code)+'.':'Procurando unha partida na túa rede.',''];
+  if(s==='linking')return ['Partida atopada','Abrindo a conexión co anfitrión'+jTag(d)+'. Pode tardar uns segundos.',''];
   if(s==='connecting')return ['Partida atopada','Enviando a solicitude para '+n+'…',''];
   if(s==='waiting')return ['Agardando resposta','O anfitrión decide se aceptar a '+n+'.','wait'];
   if(s==='accepted')return ['Aceptado','O anfitrión vai colocar a ficha de '+n+' no taboleiro. Podes pechar esta xanela.','ok'];
@@ -354,17 +361,22 @@ function jInfo(j){
   if(s==='removed')return ['Ficha retirada','O anfitrión quitou a ficha de '+n+' da lista.','bad'];
   if(s==='lost')return ['Conexión perdida','Perdeuse a conexión co anfitrión. A ficha de '+n+' segue na súa lista.','bad'];
   if(s==='closed')return ['Conexión pechada','O anfitrión pechou a conexión antes de responder.','bad'];
-  if(s==='nohost')return ['Non hai ningunha partida','Non atopei ningunha partida nesta rede. Comproba que estás na mesma Wi-Fi que o anfitrión e que el premeu «Host a game» no taboleiro.','bad'];
+  if(s==='nohost')return d.code
+    ?['Código sen partida','Non hai ningunha partida con ese código. Comproba o código que se ve no taboleiro e que o anfitrión segue hospedando.','bad']
+    :['Non hai ningunha partida','Non atopei ningunha partida na túa rede'+jTag(d)+'. O taboleiro indica o nome da súa rede: se non coincide, os dous dispositivos non están na mesma rede (VPN, datos móbiles, wifi de invitados). Podes unirte co código que se ve no taboleiro.','bad'];
+  if(s==='nolink')return ['Non se puido conectar','Atopei a partida'+jTag(d)+' pero non conseguín abrir a conexión. Pode ser un firewall no ordenador do anfitrión, unha wifi que illa os dispositivos ou unha VPN. Proba co código que se ve no taboleiro.<div class="jd">Diagnóstico: ICE '+esc(d.ice||'?')+' · host '+(d.host|0)+' (mDNS '+(d.mdns|0)+') · stun '+(d.srflx|0)+' · relay '+(d.relay|0)+'</div>','bad'];
+  if(s==='noip')return ['Non sei en que rede estás','Non puiden consultar a túa rede (un bloqueador de contido ou unha VPN pode impedilo). Usa o código que se ve no taboleiro.','bad'];
   if(s==='timeout')return ['Sen resposta','O anfitrión non respondeu.','bad'];
   if(s==='nolib')return ['Non se pode unir desde aquí','Esta vista non pode abrir conexións. Abre a app desde alexitoo00.github.io/hexgame/.','bad'];
   if(s==='noweb')return ['Non se pode unir','Este navegador non pode conectarse a outros dispositivos.','bad'];
   return ['Algo fallou',esc(d.message||'Non se puido unir á partida.'),'bad'];
 }
-const jActive=j=>!!j&&['finding','connecting','waiting'].includes(j.st);
+const jActive=j=>!!j&&['finding','linking','connecting','waiting'].includes(j.st);
 function joinDlg(){
   if(!jn)return;
   const [t,b,k]=jInfo(jn),act=jActive(jn);
-  open('<h2>'+(k==='ok'?'✔ ':k==='bad'?'✖ ':'')+t+'</h2><p class="jt">'+b+'</p>'+(k==='wait'?'<div class="jc" id="jc">'+jLeft()+'</div>':'')
+  const cr=['nohost','nolink','noip'].includes(jn.st)?'<div class="jcr"><input id="jcode" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Código" value="'+esc(jn.code||'')+'"><button class="btn p" id="jcb">Unirse co código</button></div>':'';
+  open('<h2>'+(k==='ok'?'✔ ':k==='bad'?'✖ ':'')+t+'</h2><p class="jt">'+b+'</p>'+(k==='wait'?'<div class="jc" id="jc">'+jLeft()+'</div>':'')+cr
    +'<div class="row">'+(act?'<button class="btn d" id="jx">Cancelar</button>':jn.st==='accepted'?'':'<button class="btn" id="jre">Tentar de novo</button>')+'<button class="btn p" data-close>Pechar</button></div>');
   jOpen=true;
 }
@@ -375,25 +387,25 @@ function jStatus(s,d){
   jn.st=s;jn.d=d||{};
   if(s==='waiting'){jn.t0=Date.now();jn.secs=jn.d.secs||15;jStop();jTick=setInterval(()=>{const e=$('#jc');if(e&&jOpen)e.textContent=jLeft()},250)}
   else jStop();
-  const fin=['rejected','placed','removed','closed','lost','nohost','timeout','error','nolib','noweb','cancelled'];
+  const fin=['rejected','placed','removed','closed','lost','nohost','nolink','noip','timeout','error','nolib','noweb','cancelled'];
   if(fin.includes(s)){
     jn.done=true;
-    if(s!=='cancelled'){const [t,b,k]=jInfo(jn);notify((k==='bad'?'✖ ':'✔ ')+t+'. '+unesc(b.replace(/<[^>]*>/g,'')),k==='bad'?'bad':'ok')}
+    if(s!=='cancelled'){const [t,b,k]=jInfo(jn);notify((k==='bad'?'✖ ':'✔ ')+t+'. '+unesc(b.split('<div')[0].replace(/<[^>]*>/g,'')),k==='bad'?'bad':'ok')}
   }else if(s==='accepted'){notify('✔ Aceptado. O anfitrión colocará a túa ficha no taboleiro.','ok')}
   if(jOpen&&s!=='cancelled')joinDlg();
   const bt=$('#join');if(bt)bt.textContent=jn.done||!jn?'Unirse a partida':'Unión en curso…';
 }
-function joinStart(){
+function joinStart(code){
   const c=cur();if(!c)return;
   if(jn&&!jn.done){joinDlg();return}
   const t=tokOf(c);
-  jn={name:c.name||CL[c.cls].n,st:'finding',done:false,d:{}};
+  jn={name:c.name||CL[c.cls].n,st:'finding',done:false,d:{},code:code||''};
   joinDlg();
   const bt=$('#join');if(bt)bt.textContent='Unión en curso…';
   loadNet().then(()=>{
     if(!jn||jn.done)return;
     if(!HexNet.available()){jStatus('noweb');return}
-    jn.h=HexNet.join({cid:c.id,name:c.name||CL[c.cls].n,player:c.player||'',letter:t.letter,color:t.color,shape:t.shape,tiers:c.slots.filter(k=>k&&findCard(c.cls,k)).map(k=>k.replace('|',' '))},jStatus);
+    jn.h=HexNet.join({cid:c.id,name:c.name||CL[c.cls].n,player:c.player||'',letter:t.letter,color:t.color,shape:t.shape,tiers:c.slots.filter(k=>k&&findCard(c.cls,k)).map(k=>k.replace('|',' '))},jStatus,code?{code}:{});
   }).catch(()=>{if(jn&&!jn.done)jStatus('nolib')});
 }
 let hv="",pendSlot=0,pendRs='';
@@ -452,6 +464,7 @@ document.addEventListener('click',e=>{
   if(t.id==='join'){joinStart();return}
   if(t.id==='jx'){if(jn&&jn.h)jn.h.cancel();else if(jn)jStatus('cancelled');close();return}
   if(t.id==='jre'){jn=null;joinStart();return}
+  if(t.id==='jcb'){const e=$('#jcode'),cd=window.HexNet&&HexNet.normCode(e&&e.value);if(!cd){if(e){e.classList.add('bad');e.focus()}return}jn=null;joinStart(cd);return}
   if(t.id==='del'){open('<h2>Eliminar personaxe?</h2><p>'+esc(c.name||CL[c.cls].n)+' borrarase de forma definitiva.</p><div class="row"><button class="btn" data-close>Cancelar</button><button class="btn d" id="dok">Eliminar</button></div>');return}
   if(t.id==='dok'){S.chars=S.chars.filter(x=>x.id!==c.id);S.cur=S.chars[0]?.id||null;save();close();render();return}
   if(t.id==='hpv'||t.id==='hpb'){hpCalc();return}
