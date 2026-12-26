@@ -105,6 +105,9 @@ h2{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
 @keyframes trapfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.trap-reveal{animation-name:trapfade}.trap-ring{animation:none;opacity:0}}
 /* Round quick-options menu: constant size on screen */
+.rtiers{position:fixed;z-index:6;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+.rtiers[hidden]{display:none}
+.rtiers span{padding:3px 9px;border-radius:5px;color:#fff;font:700 13px/1.3 system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 4px #0005}
 .rad{pointer-events:none}
 .rpop{animation:rpop .13s ease-out}
 @keyframes rpop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
@@ -979,6 +982,8 @@ const withPlayer=(o,t)=>{
   if(t&&rosterHas(t.pid))o.pid=t.pid;
   return o;
 };
+// The tiers a player chose, by name only (for example "Escudo II")
+const cleanTiers=a=>Array.isArray(a)?a.map(x=>cleanName(x,24)).filter(Boolean).slice(0,4):[];
 // The players that joined: who they are (cid is the id of the character in its app) and how their token looks
 function cleanRoster(a){
   const out=[],seen=new Set();
@@ -989,6 +994,7 @@ function cleanRoster(a){
     seen.add(p.pid);
     const o={pid:p.pid,letter:p.letter,color:p.color,shape:p.shape,name:cleanName(p.name,PNAME_MAX)};
     if(typeof p.cid==='string'&&ID_RE.test(p.cid))o.cid=p.cid;
+    const ti=cleanTiers(p.tiers);if(ti.length)o.tiers=ti;
     out.push(o);
   }
   return out;
@@ -2684,9 +2690,22 @@ function drawRadial(pop){
   $('rrbox').hidden=!isT;nb.classList.toggle('wide',isT);
   if(!nb.hidden&&nb.dataset.key!==k+'|'+L){nb.dataset.key=k+'|'+L;ni.value=(obj&&obj.name)||'';if(isT)$('rrange').value=rangeOf(obj);}
   ni.placeholder=L==='sp'&&isTrap(obj)?'Name (shown once sprung)':'Name';
+  fillTiers();
   placeRadial();
 }
 // Keeps the ring a constant size on screen, centered on its token (nudged inward only where the screen edge would cut it off)
+// Beside the ring: the tiers of a joined player's token, in the color of its class
+const TIER_COL={P:'#8c2f1f',M:'#1d5c70',L:'#3f6e2b'};
+function tierBox(){
+  let el=$('rtiers');
+  if(!el){el=document.createElement('div');el.id='rtiers';el.className='rtiers';el.hidden=true;el.setAttribute('aria-label','Tiers');$('rnamebox').parentNode.appendChild(el);}
+  return el;
+}
+function fillTiers(){
+  const el=tierBox(),t=radial&&radial.L==='tok'?tokens[radial.k]:null,r=t&&t.pid?roster.find(p=>p.pid===t.pid):null,list=(r&&r.tiers)||[];
+  el.hidden=!list.length;
+  el.innerHTML=list.map(n=>'<span style="background:'+TIER_COL[r.letter]+'">'+esc(n)+'</span>').join('');
+}
 function placeRadial(){
   const g=radG.firstElementChild;
   if(!g||!radial)return;
@@ -2696,6 +2715,13 @@ function placeRadial(){
   const clamp=(v,half,lo0,hi0)=>{const lo=-half+m+lo0,hi=half-m-hi0;return lo>hi?0:Math.max(lo,Math.min(hi,v));};
   const tx=clamp(c.x,frame.w/2,0,0),ty=clamp(c.y,frame.h/2,0,extra);
   g.setAttribute('transform','translate('+tx.toFixed(1)+' '+ty.toFixed(1)+') scale('+u.toFixed(4)+')');
+  const tl=tierBox();
+  if(!tl.hidden){
+    const R=svg.getBoundingClientRect(),f=R.width/frame.w,cx=R.left+R.width/2+tx*f,cy=R.top+R.height/2+ty*f;
+    let x=cx+RAD_R+8;if(x+tl.offsetWidth>innerWidth-4)x=cx-RAD_R-8-tl.offsetWidth;
+    tl.style.left=Math.max(4,x).toFixed(0)+'px';
+    tl.style.top=Math.max(4,Math.min(innerHeight-tl.offsetHeight-4,cy-tl.offsetHeight/2)).toFixed(0)+'px';
+  }
   if(!nb.hidden){
     const R=svg.getBoundingClientRect(),f=R.width/frame.w,w0=nb.offsetWidth||176;
     nb.style.left=Math.max(4,Math.min(innerWidth-w0-4,R.left+R.width/2+tx*f-w0/2)).toFixed(0)+'px';
@@ -2714,7 +2740,7 @@ function openRadial(k,L){
 }
 function closeRadial(){
   if(!radial&&!radG.firstChild)return;
-  radial=null;clearTimeout(radTimer);radG.textContent='';
+  radial=null;clearTimeout(radTimer);radG.textContent='';tierBox().hidden=true;
   const nb=$('rnamebox');nb.hidden=true;nb.dataset.key='';
   if(document.activeElement===$('rname'))$('rname').blur();
 }
@@ -3378,7 +3404,7 @@ function cleanJoin(m){
   if(typeof m.cid!=='string'||!ID_RE.test(m.cid))return null;
   if(!LETTERS.includes(m.letter)||!TOK_COLORS.some(x=>x[1]===m.color)||!SHAPES.includes(m.shape))return null;
   const name=cleanName(m.name),player=cleanName(m.player);
-  return {cid:m.cid,letter:m.letter,color:m.color,shape:m.shape,name,player,label:[name,player].filter(Boolean).join(' ')||'Player'};
+  return {cid:m.cid,letter:m.letter,color:m.color,shape:m.shape,tiers:cleanTiers(m.tiers),name,player,label:[name,player].filter(Boolean).join(' ')||'Player'};
 }
 function onJoinConn(c){
   let first=true;
@@ -3412,7 +3438,7 @@ function resolveReq(id,how){
   reqs.delete(id);clearInterval(r.tick);clearTimeout(r.to);r.el.remove();
   if(how==='ok'){
     const pid=newPid();
-    roster.push({pid,cid:r.q.cid,letter:r.q.letter,color:r.q.color,shape:r.q.shape,name:cleanName(r.q.label,PNAME_MAX)});
+    roster.push({pid,cid:r.q.cid,letter:r.q.letter,color:r.q.color,shape:r.q.shape,name:cleanName(r.q.label,PNAME_MAX),...(r.q.tiers.length?{tiers:r.q.tiers}:{})});
     conns.set(pid,r.c);
     r.c.on('close',()=>{if(conns.get(pid)===r.c)conns.delete(pid);});
     hostReply(r.c,{t:'accepted'});
