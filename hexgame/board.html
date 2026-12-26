@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="board.webmanifest">
+<link rel="icon" href="board-icon-192.png">
+<link rel="apple-touch-icon" href="board-icon-192.png">
+<meta name="theme-color" content="#1f2430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hex board">
 <title>Hex board</title>
 <style>
 /* Layout: menu bar on top, one framed SVG board, move bar bottom-left, dice tray bottom-right */
@@ -368,6 +375,10 @@ textarea.txt{display:block}
         <section><h2>Players on this network</h2>
           <div class="row"><button id="hostBtn" class="tool" type="button">Host a game</button></div>
           <p id="hostNote" class="note">Players open the Hex Game Companion on the same Wi-Fi and press Join. You accept each one, then place their token on the board.</p>
+        </section>
+        <section id="instSec" hidden><h2>App</h2>
+          <div class="row"><button id="instBtn" class="tool" type="button">Install as an app</button></div>
+          <p id="instNote" class="note">Installs the board on this device so it opens in its own window and works without internet. Hosting a game still needs internet.</p>
         </section>
         <section><h2>Game</h2>
           <div class="row"><button id="startGame" class="tool">Start game…</button></div>
@@ -3813,5 +3824,20 @@ async function startGame(){
   }
 }
 buildAdds();buildRemoves();buildRotates();updateAreaUI();setAng(ang,true);refreshUI();render();
+})();
+</script>
+
+<script>
+(function(){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  var sec=document.getElementById('instSec'),btn=document.getElementById('instBtn'),note=document.getElementById('instNote'),dp=null;
+  if(!sec||!btn)return;
+  var standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(standalone)return;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios){sec.hidden=false;btn.hidden=true;note.textContent='On an iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.';return;}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;sec.hidden=false});
+  addEventListener('appinstalled',function(){dp=null;sec.hidden=true});
+  btn.addEventListener('click',function(){if(!dp)return;var p=dp;dp=null;p.prompt();p.userChoice.then(function(){sec.hidden=true}).catch(function(){})});
 })();
 </script>

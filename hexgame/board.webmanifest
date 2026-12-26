@@ -1,0 +1,30 @@
+{
+ "name": "Hex board",
+ "short_name": "Hex board",
+ "description": "Tabletop hex board: paint maps, place tokens, host a game.",
+ "start_url": "./board.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f4f5f7",
+ "theme_color": "#1f2430",
+ "lang": "en",
+ "id": "./board.html",
+ "icons": [
+  {
+   "src": "board-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "board-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "board-icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

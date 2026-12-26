@@ -15,10 +15,11 @@ a.b{background:#fff;color:#1d1b17}#st{min-height:22px;font-size:14px;margin-top:
 <div id="st"></div>
 <div id="ios">Nun iPhone: abre esta páxina en <b>Safari</b>, toca <b>Compartir</b> e despois <b>Engadir á pantalla de inicio</b>.</div>
 <a class="b" href="app.html">Abrir a app</a>
-<a class="b" href="board.html">Hex board (taboleiro)</a>
+<a class="b" href="board.html">Abrir o taboleiro (Hex board)</a>
+<a class="b" href="board-install.html">Instalar o taboleiro</a>
 </div>
 <script>
-var dp=null,st=document.getElementById('st'),V='hexgame-v4';
+var dp=null,st=document.getElementById('st'),V='hexgame-v5';
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 if(ios)document.getElementById('ios').style.display='block';
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
@@ -36,7 +37,7 @@ document.getElementById('dl').onclick=async function(){
     if(!('serviceWorker' in navigator))throw new Error('Este navegador non permite o modo sen conexión.');
     var reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
     var c=await caches.open(V);
-    await c.addAll(['./','./index.html','./app.html','./board.html','./hexnet.js','./peerjs.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-512-maskable.png']);
+    await c.addAll(['./','./index.html','./app.html','./board.html','./board-install.html','./hexnet.js','./peerjs.min.js','./manifest.webmanifest','./board.webmanifest','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./board-icon-192.png','./board-icon-512.png','./board-icon-512-maskable.png']);
     var n=0;try{n=await fonts(c)}catch(e){}
     st.textContent=n?'Todo descargado. Xa funciona sen conexión.':'Descargado (sen tipos de letra extra: volve a probar con conexión).';
     if(dp){dp.prompt();await dp.userChoice}else if(!ios){st.textContent+=' Usa o menú do navegador → Instalar app.'}
